@@ -62,26 +62,49 @@ inventory searches, so the guard can prevent navigation or forms from working.
 It does not guarantee that a site has no side effects: GET requests may change
 state, and transports such as WebSocket messages are not covered by HTTP routing.
 
-Run a list of homepages (one per line, `#` for comments) and write a summary:
+For a no-submit batch check, put homepages in `urls.txt` (one per line, `#` for comments):
 
 ```powershell
-pixi run inquiry --batch urls.txt --out runs
+pixi run inquiry --batch urls.txt --out runs --dry-run
 ```
 
 Put one homepage URL per line in the input file; blank lines and lines starting with `#` are
 ignored. The batch runs the sites one by one in a single command, without asking for manual
-steps between them. The repository includes [the ten homepages used in the tested sample](examples/tested-homepages.txt).
-To recheck navigation and fill the forms without submitting inquiries, run:
+steps between them.
+
+Here are the exact ten homepages used in the recorded sample (also saved in
+[`examples/tested-homepages.txt`](examples/tested-homepages.txt)):
+
+```text
+https://www.southshorehyundai.com/
+https://www.toyotaofstamford.com/
+https://www.luterileyhonda.com/
+https://www.eastsidesubaru.com/
+https://www.hyundaiof110.com/
+https://www.shopempirehyundaiofnewrochelle.com/
+https://www.ednapletonhonda.com/
+https://jeffwylerspringfieldchevrolet.com/
+https://www.chicagotoyota.com/
+https://www.toyotaonwestern.com/
+```
+
+To recheck navigation and fill these forms without submitting inquiries, run:
 
 ```powershell
 pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run
 ```
 
-For a live batch, use your approved URL list and omit `--dry-run`. The tool makes one
-submission attempt per homepage; each attempt can create a real lead and prompt dealership
-follow-up. A batch writes `summary.csv`, `summary.json`, and a report with screenshots for
-each homepage under the chosen `--out` folder. The command exits 0 only if every site reaches
-the goal for that mode (`confirmed` for live runs; `dry_run_ready` or `confirmed` for dry runs).
+For a live batch, use your approved URL list and omit `--dry-run`:
+
+```powershell
+pixi run inquiry --batch urls.txt --out runs/evaluation
+```
+
+The tool makes one submission attempt per homepage; each attempt can create a real lead and
+prompt dealership follow-up. A batch writes `summary.csv`, `summary.json`, and a report with
+screenshots for each homepage under the chosen `--out` folder. The command exits 0 only if
+every site reaches the goal for that mode (`confirmed` for live runs; `dry_run_ready` or
+`confirmed` for dry runs).
 
 Show the browser window while checking navigation without submitting:
 
