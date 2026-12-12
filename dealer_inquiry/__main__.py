@@ -19,6 +19,8 @@ import csv
 import json
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from .models import Settings
@@ -75,18 +77,37 @@ def run_isolated(url: str, args: argparse.Namespace) -> dict:
         cmd.append("--headed")
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding="utf-8", errors="replace")
-    try:
-        out, err = proc.communicate(timeout=args.budget + HARD_LIMIT_MARGIN_SECONDS)
-    except subprocess.TimeoutExpired:
-        _stop_process_tree(proc)
-        proc.communicate()
-        return {"homepage": url, "outcome": "timeout",
-                "error": "hard time limit reached; browser process stopped"}
+    started_at = time.monotonic()
+    timeout_seconds = args.budget + HARD_LIMIT_MARGIN_SECONDS
+    while True:
+        remaining = timeout_seconds - (time.monotonic() - started_at)
+        try:
+            out, err = proc.communicate(timeout=max(0.1, min(20.0, remaining)))
+            break
+        except subprocess.TimeoutExpired:
+            elapsed = int(time.monotonic() - started_at)
+            if elapsed >= timeout_seconds:
+                _stop_process_tree(proc)
+                proc.communicate()
+                return {"homepage": url, "outcome": "timeout",
+                        "error": "hard time limit reached; browser process stopped"}
+            print(f"   still running ({elapsed}s elapsed): {url}", flush=True)
     for line in out.splitlines():
         if line.startswith(REPORT_PREFIX):
             return json.loads(line[len(REPORT_PREFIX):])
     last_error = (err.strip().splitlines() or ["no output from the run"])[-1]
     return {"homepage": url, "outcome": "error", "error": last_error[:300]}
+
+
+def _report_line(report: dict) -> str:
+    line = f"outcome: {report['outcome']}"
+    if report.get("inventory_url"):
+        line += f" | inventory: {report['inventory_url']}"
+    if report.get("vehicle_url"):
+        line += f" | vehicle: {report['vehicle_url']}"
+    if report.get("error"):
+        line += f" | error: {report['error']}"
+    return line
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -99,6 +120,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dry-run", action="store_true", help="fill the form but do not submit it")
     parser.add_argument("--headed", action="store_true", help="show the browser window")
     parser.add_argument("--out", type=Path, default=Path("runs"), help="folder for reports and screenshots")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="parallel headless dry-run batch sites (1-4; default 1)")
     parser.add_argument("--budget", type=int, default=240, help="seconds allowed per dealership (default 240)")
     parser.add_argument("--confirm-seconds", type=int, default=15, help="seconds to wait for a confirmation (default 15)")
     parser.add_argument("--single-json", action="store_true", help=argparse.SUPPRESS)
@@ -110,6 +133,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.url and not args.batch:
         parser.error("give a homepage URL, or --batch FILE")
+    if not 1 <= args.workers <= 4:
+        parser.error("--workers must be between 1 and 4")
+    if args.workers > 1:
+        if not args.batch or args.url:
+            parser.error("--workers > 1 requires --batch and no positional homepage URL")
+        if not args.dry_run:
+            parser.error("parallel workers are only allowed with --dry-run")
+        if args.headed:
+            parser.error("parallel workers cannot be combined with --headed; visible runs are sequential")
 
     if args.single_json:
         # Child mode: run one site in this process and print the report as one JSON line.
@@ -125,19 +157,31 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     urls = [normalize(args.url)] if args.url else [normalize(u) for u in read_urls(args.batch)]
-    reports: list[dict] = []
-    for url in urls:
-        print(f"-> {url}", flush=True)
-        report = run_isolated(url, args)
-        reports.append(report)
-        line = f"   outcome: {report['outcome']}"
-        if report.get("inventory_url"):
-            line += f" | inventory: {report['inventory_url']}"
-        if report.get("vehicle_url"):
-            line += f" | vehicle: {report['vehicle_url']}"
-        if report.get("error"):
-            line += f" | error: {report['error']}"
-        print(line, flush=True)
+    if args.workers == 1:
+        reports = []
+        for index, url in enumerate(urls, start=1):
+            print(f"[{index}/{len(urls)}] -> {url}", flush=True)
+            report = run_isolated(url, args)
+            reports.append(report)
+            print(f"[{index}/{len(urls)}] {_report_line(report)}", flush=True)
+    else:
+        print(f"Running {len(urls)} sites with {args.workers} parallel workers (headless dry-run).",
+              flush=True)
+        ordered_reports: list[dict | None] = [None] * len(urls)
+        with ThreadPoolExecutor(max_workers=args.workers) as executor:
+            future_to_site = {}
+            for index, url in enumerate(urls):
+                print(f"queued [{index + 1}/{len(urls)}]: {url}", flush=True)
+                future_to_site[executor.submit(run_isolated, url, args)] = (index, url)
+            for completed, future in enumerate(as_completed(future_to_site), start=1):
+                index, url = future_to_site[future]
+                try:
+                    report = future.result()
+                except Exception as exc:
+                    report = {"homepage": url, "outcome": "error", "error": str(exc)[:300]}
+                ordered_reports[index] = report
+                print(f"[{completed}/{len(urls)} complete] {url} | {_report_line(report)}", flush=True)
+        reports = [report for report in ordered_reports if report is not None]
 
     if args.batch or len(urls) > 1:
         write_summary(args.out, reports)

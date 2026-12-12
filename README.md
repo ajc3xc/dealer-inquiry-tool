@@ -56,14 +56,15 @@ pixi run install-browser
 
 ## Run
 
-Try a real dealership homepage without clicking Submit:
+To see the browser while trying a real homepage without clicking Submit:
 
 ```powershell
-pixi run inquiry https://www.southshorehyundai.com/ --dry-run
+pixi run inquiry https://www.southshorehyundai.com/ --headed --dry-run
 ```
 
 South Shore Hyundai was tested in the recorded sample. A live run on it previously
-created a test lead, so use `--dry-run` for your first try.
+created a test lead, so use `--dry-run` for your first try. Without `--headed`, the browser
+runs invisibly in headless mode.
 
 To make a live submission to one homepage, omit `--dry-run`:
 
@@ -81,15 +82,22 @@ inventory searches, so the guard can prevent navigation or forms from working.
 It does not guarantee that a site has no side effects: GET requests may change
 state, and transports such as WebSocket messages are not covered by HTTP routing.
 
-For a no-submit batch check, put homepages in `urls.txt` (one per line, `#` for comments):
+For a faster no-submit batch check, put homepages in `urls.txt` (one per line, `#` for comments):
 
 ```powershell
-pixi run inquiry --batch urls.txt --out runs --dry-run
+pixi run inquiry --batch urls.txt --out runs --dry-run --workers 3
 ```
 
+`--workers 3` checks up to three sites at once. Choose 1–4 workers; parallel mode is
+headless dry-run only. Live submissions remain one at a time, and parallel mode cannot be
+combined with `--headed`. The CLI prints queued sites, each completed result, and a “still
+running” message every 20 seconds for slow pages. For a visible batch, use `--headed` and
+omit `--workers`; it will run one site at a time.
+
 Put one homepage URL per line in the input file; blank lines and lines starting with `#` are
-ignored. The batch runs the sites one by one in a single command, without asking for manual
-steps between them.
+ignored. By default, the batch runs sites one by one in a single command, without asking for
+manual steps between them. Use `--workers 2` through `--workers 4` for parallel headless
+dry-run checks as described above.
 
 Here are the exact ten homepages used in the recorded sample (also saved in
 [`examples/tested-homepages.txt`](examples/tested-homepages.txt)):
@@ -110,7 +118,7 @@ https://www.toyotaonwestern.com/
 To recheck navigation and fill these forms without submitting inquiries, run:
 
 ```powershell
-pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run
+pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run --workers 3
 ```
 
 For a live batch, use your approved URL list and omit `--dry-run`:
@@ -125,10 +133,10 @@ screenshots for each homepage under the chosen `--out` folder. The command exits
 every site reaches the goal for that mode (`confirmed` for live runs; `dry_run_ready` or
 `confirmed` for dry runs).
 
-Show the browser window while checking navigation without submitting:
+Show the browser window while checking every sample site (this is sequential and slower):
 
 ```powershell
-pixi run inquiry https://www.southshorehyundai.com/ --headed --dry-run
+pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-visible --dry-run --headed
 ```
 
 Each run writes `report.json` and screenshots to a folder under `--out`. A batch also
