@@ -7,6 +7,7 @@ version = "0.1.0"
 [tasks]
 test = { cmd = "python -m pytest -q", description = "Run the offline test suite" }
 install-browser = { cmd = "python -m playwright install chromium", description = "Install Chromium for Playwright" }
+inquiry = { cmd = "python -m dealer_inquiry", description = "Run the dealership inquiry tool" }
 
 [dependencies]
 python = "3.10.*"

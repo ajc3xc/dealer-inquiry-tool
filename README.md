@@ -13,11 +13,28 @@ details (name **Test Lead**), submits it once, and reports whether the site conf
 - **Browser:** Python 3.10+ with Playwright and Chromium. Headless is the default;
   pass `--headed` to watch a run.
 
-## Setup (Pixi)
+## Install Pixi
 
-Install [Pixi](https://pixi.sh/latest/#installation) once, then run these commands
-from the repository root. `pixi.lock` records the resolved package versions for
-Windows, Linux and macOS; `--locked` checks that the manifest and lockfile agree.
+Install Pixi once using the [official installation guide](https://pixi.prefix.dev/latest/installation/).
+
+Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+```
+
+macOS or Linux:
+
+```sh
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+Restart the terminal after installation so `pixi` is available on your `PATH`.
+
+## Install project dependencies
+
+From the repository root, install the versions recorded in `pixi.lock` and then install
+Playwright's Chromium browser:
 
 ```powershell
 pixi install --locked
@@ -29,13 +46,13 @@ pixi run install-browser
 Submit one inquiry:
 
 ```powershell
-pixi run python -m dealer_inquiry https://dealer.example.com
+pixi run inquiry https://dealer.example.com
 ```
 
 Fill the form but do not submit (useful for checking navigation on a real site):
 
 ```powershell
-pixi run python -m dealer_inquiry https://dealer.example.com --dry-run
+pixi run inquiry https://dealer.example.com --dry-run
 ```
 
 In dry-run mode the browser blocks non-read HTTP methods, including POST, PUT,
@@ -48,7 +65,7 @@ state, and transports such as WebSocket messages are not covered by HTTP routing
 Run a list of homepages (one per line, `#` for comments) and write a summary:
 
 ```powershell
-pixi run python -m dealer_inquiry --batch urls.txt --out runs
+pixi run inquiry --batch urls.txt --out runs
 ```
 
 Put one homepage URL per line in the input file; blank lines and lines starting with `#` are
@@ -57,7 +74,7 @@ steps between them. The repository includes [the ten homepages used in the teste
 To recheck navigation and fill the forms without submitting inquiries, run:
 
 ```powershell
-pixi run python -m dealer_inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run
+pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run
 ```
 
 For a live batch, use your approved URL list and omit `--dry-run`. The tool makes one
@@ -69,7 +86,7 @@ the goal for that mode (`confirmed` for live runs; `dry_run_ready` or `confirmed
 Show the browser window while checking navigation without submitting:
 
 ```powershell
-pixi run python -m dealer_inquiry https://dealer.example.com --headed --dry-run
+pixi run inquiry https://dealer.example.com --headed --dry-run
 ```
 
 Each run writes `report.json` and screenshots to a folder under `--out`. A batch also
