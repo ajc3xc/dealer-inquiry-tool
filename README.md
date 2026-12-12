@@ -13,6 +13,19 @@ details (name **Test Lead**), submits it once, and reports whether the site conf
 - **Browser:** Python 3.10+ with Playwright and Chromium. Headless is the default;
   pass `--headed` to watch a run.
 
+## Get the source
+
+To make a fresh checkout, run this in a terminal. The repository is currently private,
+so GitHub must authenticate an account that has access:
+
+```powershell
+git clone https://github.com/ajc3xc/dealer-inquiry-tool.git
+cd dealer-inquiry-tool
+```
+
+If you already have the project, open a terminal in the folder containing `pixi.toml`.
+Pixi installs the project's Python and packages; you do not need to install Python separately.
+
 ## Install Pixi
 
 Install Pixi once using the [official installation guide](https://pixi.prefix.dev/latest/installation/).
@@ -43,17 +56,23 @@ pixi run install-browser
 
 ## Run
 
-Submit one inquiry:
+Try a real dealership homepage without clicking Submit:
 
 ```powershell
-pixi run inquiry https://dealer.example.com
+pixi run inquiry https://www.southshorehyundai.com/ --dry-run
 ```
 
-Fill the form but do not submit (useful for checking navigation on a real site):
+South Shore Hyundai was tested in the recorded sample. A live run on it previously
+created a test lead, so use `--dry-run` for your first try.
+
+To make a live submission to one homepage, omit `--dry-run`:
 
 ```powershell
-pixi run inquiry https://dealer.example.com --dry-run
+pixi run inquiry https://www.southshorehyundai.com/
 ```
+
+This attempts to submit one real inquiry using the test contact details. The dealership
+may receive it and follow up; only run this when you intend to create a lead.
 
 In dry-run mode the browser blocks non-read HTTP methods, including POST, PUT,
 PATCH and DELETE, across the browser context, and disables service workers. The
@@ -109,7 +128,7 @@ every site reaches the goal for that mode (`confirmed` for live runs; `dry_run_r
 Show the browser window while checking navigation without submitting:
 
 ```powershell
-pixi run inquiry https://dealer.example.com --headed --dry-run
+pixi run inquiry https://www.southshorehyundai.com/ --headed --dry-run
 ```
 
 Each run writes `report.json` and screenshots to a folder under `--out`. A batch also
