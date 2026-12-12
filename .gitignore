@@ -3,3 +3,6 @@ runs/
 __pycache__/
 .pytest_cache/
 *.pyc
+# pixi environments
+.pixi/*
+!.pixi/config.toml

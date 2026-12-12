@@ -13,13 +13,15 @@ details (name **Test Lead**), submits it once, and reports whether the site conf
 - **Browser:** Python 3.10+ with Playwright and Chromium. Headless is the default;
   pass `--headed` to watch a run.
 
-## Setup (Windows PowerShell)
+## Setup (Pixi)
+
+Install [Pixi](https://pixi.sh/latest/#installation) once, then run these commands
+from the repository root. `pixi.lock` records the resolved package versions for
+Windows, Linux and macOS; `--locked` checks that the manifest and lockfile agree.
 
 ```powershell
-cd dealer-inquiry
-py -3.10 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m playwright install chromium
+pixi install --locked
+pixi run install-browser
 ```
 
 ## Run
@@ -27,13 +29,13 @@ py -3.10 -m venv .venv
 Submit one inquiry:
 
 ```powershell
-.venv\Scripts\python.exe -m dealer_inquiry https://dealer.example.com
+pixi run python -m dealer_inquiry https://dealer.example.com
 ```
 
 Fill the form but do not submit (useful for checking navigation on a real site):
 
 ```powershell
-.venv\Scripts\python.exe -m dealer_inquiry https://dealer.example.com --dry-run
+pixi run python -m dealer_inquiry https://dealer.example.com --dry-run
 ```
 
 In dry-run mode the browser blocks non-read HTTP methods, including POST, PUT,
@@ -46,13 +48,13 @@ state, and transports such as WebSocket messages are not covered by HTTP routing
 Run a list of homepages (one per line, `#` for comments) and write a summary:
 
 ```powershell
-.venv\Scripts\python.exe -m dealer_inquiry --batch urls.txt --out runs
+pixi run python -m dealer_inquiry --batch urls.txt --out runs
 ```
 
 Show the browser window while checking navigation without submitting:
 
 ```powershell
-.venv\Scripts\python.exe -m dealer_inquiry https://dealer.example.com --headed --dry-run
+pixi run python -m dealer_inquiry https://dealer.example.com --headed --dry-run
 ```
 
 Each run writes `report.json` and screenshots to a folder under `--out`. A batch also
@@ -108,7 +110,7 @@ Offline (no internet needed). The fixture sites are small dealership websites in
 The original layouts include two negative cases:
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -q
+pixi run test
 ```
 
 | Fixture | Layout | Expected outcome |
@@ -130,8 +132,8 @@ delayed embedded forms and submit controls that must not be clicked as openers.
 
 ## Results so far
 
-**Offline suite:** 108 tests passed on December 11, 2026. Run it with
-`python -m pytest -q`.
+**Offline suite:** 108 tests passed in the Pixi environment on December 12, 2026.
+Run it with `pixi run test`.
 
 **Independent code review before the live attempt.** A read-only review of the code, the README and the repo found 14 confirmed problems. The ones that could report a wrong result were fixed first, each with a test:
 - A newsletter sign-up form could be submitted as the inquiry form.

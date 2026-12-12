@@ -1,0 +1,16 @@
+[workspace]
+channels = ["conda-forge"]
+name = "dealer-inquiry"
+platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+version = "0.1.0"
+
+[tasks]
+test = { cmd = "python -m pytest -q", description = "Run the offline test suite" }
+install-browser = { cmd = "python -m playwright install chromium", description = "Install Chromium for Playwright" }
+
+[dependencies]
+python = "3.10.*"
+
+[pypi-dependencies]
+playwright = "==1.65.3"
+pytest = "==9.2.0"
