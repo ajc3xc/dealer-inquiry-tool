@@ -1,0 +1,51 @@
+{
+  "homepage": "https://jeffwylerspringfieldchevrolet.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+  "vehicle_url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b67946acac183e3cc302ee480351bf17.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+      "detail": "nav link \"New Vehicles Under $30K\" (score 12); 27 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b67946acac183e3cc302ee480351bf17.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b67946acac183e3cc302ee480351bf17.htm",
+      "detail": "\"Get More Info\": no form; \"Confirm Availability\": click failed"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 226 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\visible-final\\jeffwylerspringfieldchevrolet-com-20261210-135725\\no_form.png"
+  ],
+  "run_dir": "runs\\visible-final\\jeffwylerspringfieldchevrolet-com-20261210-135725",
+  "started_at": "2026-12-10T13:57:25",
+  "seconds": 39.91
+}

@@ -1,0 +1,20 @@
+{
+  "homepage": "https://www.hondaoftomball.com/",
+  "dry_run": true,
+  "outcome": "blocked_bot_protection",
+  "inventory_url": "",
+  "vehicle_url": "",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [],
+  "fields": [],
+  "screenshots": [
+    "runs\\dry-run\\www-hondaoftomball-com-20261210-012858\\blocked.png"
+  ],
+  "run_dir": "runs\\dry-run\\www-hondaoftomball-com-20261210-012858",
+  "started_at": "2026-12-10T01:28:58",
+  "seconds": 6.83
+}

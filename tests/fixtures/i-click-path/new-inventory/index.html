@@ -1,0 +1,9 @@
+<!doctype html><html><body>
+<script>
+if (sessionStorage.getItem('inventory-clicked') === 'yes') {
+  document.write('<h1>New Vehicle Inventory</h1><a href="/new-inventory/2026-ford-f-150-xlt-1FTEW1EP0NFA10001/" onclick="sessionStorage.setItem(\'vehicle-clicked\',\'yes\')">New 2026 Ford F-150 XLT View Details</a><a href="/new-inventory/2026-ford-explorer-st-1FMSK8DH0NGA20002/">New 2026 Ford Explorer ST</a>');
+} else {
+  document.write('<h1>Inventory navigation did not use the link</h1>');
+}
+</script>
+</body></html>

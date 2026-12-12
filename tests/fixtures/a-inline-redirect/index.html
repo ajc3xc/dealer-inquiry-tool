@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakeside Motors</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; color: #222; }
+  nav { background: #1d3557; padding: 12px 24px; }
+  nav a { color: #fff; text-decoration: none; margin-right: 20px; }
+  .hero { padding: 80px 24px; text-align: center; background: #f1f5f9; }
+  #cookie-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: #111; color: #fff; }
+  #cookie-banner p { margin: 0; }
+  #cookie-banner button { padding: 8px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Home</a>
+  <a href="/inventory/used/">Used Inventory</a>
+  <a href="/new-inventory/">New Inventory</a>
+  <a href="/service/">Service</a>
+</nav>
+<section class="hero">
+  <h1>Welcome to Lakeside Motors</h1>
+</section>
+<div id="cookie-banner">
+  <p>We use cookies to improve your visit.</p>
+  <div>
+    <button type="button" id="accept-all">Accept All</button>
+    <button type="button" id="reject-all">Reject All</button>
+  </div>
+</div>
+<script>
+  function removeBanner() {
+    var banner = document.getElementById('cookie-banner');
+    if (banner) { banner.remove(); }
+  }
+  document.getElementById('accept-all').addEventListener('click', removeBanner);
+  document.getElementById('reject-all').addEventListener('click', removeBanner);
+</script>
+</body>
+</html>

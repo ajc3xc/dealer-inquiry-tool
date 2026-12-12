@@ -1,0 +1,51 @@
+{
+  "homepage": "https://www.hondacitychicago.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.hondacitychicago.com/inventory/new",
+  "vehicle_url": "https://www.hondacitychicago.com/viewdetails/new/2hgfe2f21th641448/2026-honda-civic-sedan-4dr-car-w-q-o-bsi",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.hondacitychicago.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.hondacitychicago.com/inventory/new",
+      "detail": "clicked nav link \"Shop New\" (score 11); 22 vehicle links, 2 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.hondacitychicago.com/viewdetails/new/2hgfe2f21th641448/2026-honda-civic-sedan-4dr-car-w-q-o-bsi",
+      "detail": "link score 15"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.hondacitychicago.com/viewdetails/new/2hgfe2f21th641448/2026-honda-civic-sedan-4dr-car-w-q-o-bsi",
+      "detail": "\"Contact Us\": no form"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 249 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\expanded-visible-20261211\\www-hondacitychicago-com-20261211-182543\\no_form.png"
+  ],
+  "run_dir": "runs\\expanded-visible-20261211\\www-hondacitychicago-com-20261211-182543",
+  "started_at": "2026-12-11T18:25:43",
+  "seconds": 46.34
+}

@@ -1,0 +1,234 @@
+# Dealership new-vehicle inquiry tool
+
+A command-line tool that takes a car dealership's homepage URL, finds the new-vehicle
+inventory, opens one vehicle detail page, fills the inquiry form with test contact
+details (name **Test Lead**), submits it once, and reports whether the site confirmed it.
+
+- **No LLM calls.** Every decision is a fixed rule: a regular expression, a score, or a
+  threshold. The rules live in [`dealer_inquiry/heuristics.py`](dealer_inquiry/heuristics.py)
+  and are unit-tested without a browser.
+- **No hard-coded URLs.** The tool starts from the homepage and follows links, the sitemap
+  and structured data. Fallback paths such as `/new-inventory/` are tried only after the
+  links fail.
+- **Browser:** Python 3.10+ with Playwright and Chromium. Headless is the default;
+  pass `--headed` to watch a run.
+
+## Setup (Windows PowerShell)
+
+```powershell
+cd dealer-inquiry
+py -3.10 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m playwright install chromium
+```
+
+## Run
+
+Submit one inquiry:
+
+```powershell
+.venv\Scripts\python.exe -m dealer_inquiry https://dealer.example.com
+```
+
+Fill the form but do not submit (useful for checking navigation on a real site):
+
+```powershell
+.venv\Scripts\python.exe -m dealer_inquiry https://dealer.example.com --dry-run
+```
+
+In dry-run mode the browser blocks non-read HTTP methods, including POST, PUT,
+PATCH and DELETE, across the browser context, and disables service workers. The
+report records how many requests were blocked. Some sites use POST for read-only
+inventory searches, so the guard can prevent navigation or forms from working.
+It does not guarantee that a site has no side effects: GET requests may change
+state, and transports such as WebSocket messages are not covered by HTTP routing.
+
+Run a list of homepages (one per line, `#` for comments) and write a summary:
+
+```powershell
+.venv\Scripts\python.exe -m dealer_inquiry --batch urls.txt --out runs
+```
+
+Show the browser window while checking navigation without submitting:
+
+```powershell
+.venv\Scripts\python.exe -m dealer_inquiry https://dealer.example.com --headed --dry-run
+```
+
+Each run writes `report.json` and screenshots to a folder under `--out`. A batch also
+writes `summary.csv` and `summary.json`. The exit code is 0 when the run reached its
+goal (`confirmed`, or `dry_run_ready` with `--dry-run`) and 1 otherwise.
+
+Time limits: `--budget` (default 240 seconds) is the time allowed per dealership. A site
+that runs past the budget plus 90 seconds has its browser stopped and reports `timeout`.
+`--confirm-seconds` (default 15) is how long the tool waits for a confirmation after Send.
+
+## What the tool does
+
+| Stage | What it does | Outcome if it fails |
+|---|---|---|
+| 1. Load homepage | Opens the URL, closes cookie banners by choosing *Reject* or *Close* only | `load_failed` |
+| 2. New inventory | Scores links for new-vehicle wording and paths, drops used, service and finance links, and tries clicking suitable links, including links in dropdowns. If necessary it falls back to URLs, common paths and `sitemap.xml`. Scrolls and presses *Load more* on the listing. | `no_new_inventory_page` |
+| 3. Vehicle page | Scores and clicks suitable vehicle links by VIN, model-year slug, and path, then falls back to URLs, schema.org `Car`/`Vehicle` JSON-LD and `data-href` cards. Accepts a page whose URL carries a VIN when that VIN appears on the page. Otherwise the page must show no more than two different VINs and no more than two stock numbers. Listing pages with more are rejected. | `no_vehicle_detail_page` |
+| 4. Inquiry form | Searches the page and its frames for a visible lead form or inquiry trigger, including controls that appear after a delay. It requires an email field, a suitable action button, and lead-form wording or another contact field; it excludes login, search, newsletter and sign-up forms. It does not treat a submit control as a form opener. | `no_inquiry_form` |
+| 5. Fill | Classifies each field by name, id, label, placeholder and autocomplete. Fills test values into text boxes and textareas only. Leaves marketing opt-ins unchecked, clears preselected marketing/Terms boxes, and stops if submission requires one. A required select gets its first real option, with *Email* preferred. Leaves hidden honeypot fields empty. | (recorded per field) |
+| 6. Submit and confirm | Clicks the one submit button it chose. If it has no submit button it would click, it stops and sends nothing. Then it watches for a new thank-you message, a thank-you URL, a new error message, a visible captcha, and the POST response. | see outcomes below |
+
+### Outcomes
+
+- `confirmed`: the site showed a new thank-you or confirmation message, or moved to a confirmation URL, and showed no new error. **This is the only outcome counted as a success.**
+- `likely_submitted`: the form POST returned 2xx or 3xx and the form closed, but the site showed no text. Reported separately because the site did not confirm in words.
+- `blocked_captcha`: a visible bot challenge (reCAPTCHA, hCaptcha, Turnstile) appeared and the site did not confirm during the wait. The tool reports it and does **not** try to solve or bypass it.
+- `validation_error`: the site showed an error after submitting, for example a required field left empty. The message is in `error_text`.
+- `not_confirmed`: the submit click happened, but none of the signals above were seen.
+- `no_submit_button`: the form had no submit control the tool would click, so nothing was sent.
+- `consent_required`: the form requires marketing/telemarketing opt-in or accepting Terms of Use. The tool leaves that control unchecked and does not click Submit.
+- `dry_run_ready`: the form was filled without an intended submit click (`--dry-run` only); see the dry-run network guard limitations above.
+- `blocked_bot_protection`, `rate_limited`: the site showed a bot-protection page or returned HTTP 429. The run stops there. The tool does not try to get past the block.
+- `no_new_inventory_page`, `no_vehicle_detail_page`, `no_inquiry_form`, `load_failed`, `timeout`, `error`: the flow stopped earlier. `report.json` has each stage with its detail.
+
+## Test contact details
+
+The tool uses clearly fake values, so a real person is never contacted by mistake:
+
+| Field | Value |
+|---|---|
+| Name | Test Lead (first *Test*, last *Lead*) |
+| Email | test.lead@example.com (reserved for documentation) |
+| Phone | (312) 555-0199 (the 555-0100 to 555-0199 range is reserved for fiction) |
+| ZIP / city / state | 60601 / Chicago / IL |
+| Message | "This is an automated test inquiry for form testing. Please disregard. There is no purchase intent." |
+
+Change them in [`dealer_inquiry/models.py`](dealer_inquiry/models.py) (`Contact`).
+
+## Tests
+
+Offline (no internet needed). The fixture sites are small dealership websites in
+[`tests/fixtures`](tests/fixtures), built from [`tests/fixtures/SPEC.md`](tests/fixtures/SPEC.md).
+The original layouts include two negative cases:
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+```
+
+| Fixture | Layout | Expected outcome |
+|---|---|---|
+| `a-inline-redirect` | Inline form on the vehicle page, cookie banner, redirect to a thank-you page | `confirmed` |
+| `b-modal-get-eprice` | Dropdown navigation, *Get E-Price* opens a modal form, success inside the modal | `confirmed` |
+| `c-iframe-check-availability` | Form inside an iframe opened by *Check Availability* | `confirmed` |
+| `d-lazy-cards-ask-question` | Cards with `data-href` and no links, *Load more*, JSON-LD, *Ask a Question* panel, a `mailto:` trap | `confirmed` |
+| `e-captcha` | Visible reCAPTCHA-style challenge above the submit button | `blocked_captcha` |
+| `f-validation-consent` | Required consent box, optional marketing box, honeypot field, select menus | `confirmed` |
+| `g-no-new-inventory` | Homepage with no new-vehicle link | `no_new_inventory_page` |
+| `h-no-inquiry-form` | Vehicle page with only a newsletter form | `no_inquiry_form` |
+
+Rule tests run in under a second: `tests/test_heuristics.py`. Regression tests for the
+problems found in the pre-send review and the live attempt: `tests/test_pre_send_fixes.py`.
+`tests/test_click_path.py` checks that click handlers run, dry runs do not submit the
+fixture inquiry, and blocked navigation is reported. `tests/test_embedded_form.py` covers
+delayed embedded forms and submit controls that must not be clicked as openers.
+
+## Results so far
+
+**Offline suite:** 108 tests passed on December 11, 2026. Run it with
+`python -m pytest -q`.
+
+**Independent code review before the live attempt.** A read-only review of the code, the README and the repo found 14 confirmed problems. The ones that could report a wrong result were fixed first, each with a test:
+- A newsletter sign-up form could be submitted as the inquiry form.
+- A header "Contact Us" link could be clicked as the inquiry trigger.
+- An error message could be counted as a confirmation when it appeared with a thank-you phrase.
+- A confirmation that arrived late, under a captcha, could be reported as blocked.
+- Confirmation wording such as "sent successfully" was not recognised.
+- A container's first button, such as Share or Subscribe, could be clicked.
+- A required number field was filled with text, which the browser rejects.
+
+Documentation claims the code did not support were corrected at the same time.
+
+**Live runs: three real form attempts.**
+- *First run* (`runs/live-south-shore`): outcome `validation_error`. The tool clicked Submit once. A required "Preferred Contact" dropdown was still on its placeholder, because the tool did not recognise "- Select Preferred Contact -" as a placeholder. The page showed "This field is required" and the form stayed open, so the lead most likely was not sent. The fix is in place.
+- *Second run* (`runs/live-south-shore-2`): outcome `confirmed`. The site showed "Thank You! An experienced Appointment Coordinator will contact you shortly." The form closed, the POST returned 200, and no error was recorded. The contact details were test values, so the dealership may try to reach the fake phone number and email address.
+- *Third run* (`runs/live-approved-20261211/jeffwylerspringfieldchevrolet-com-20261211-172430`): outcome `likely_submitted`. The POST returned 200 and the form closed, but the page showed no confirmation text or URL, so this does not count as a confirmed success. This was one of the research candidates, not a known member of the reviewer's 10-site set. No retry was made.
+
+**Expanded visible campaign: 7 confirmations across a 10-homepage sample.** The challenge posting does not name specific sites, so this is a self-selected sample. Nine sites ran in live mode; one additional site was safely stopped by the consent guard during a headed dry run. The first South Shore validation error was an earlier attempt at the same site and is not counted in the sample. Every successful run includes `form_filled.png`, `after_submit.png`, and its `report.json`. See the [evidence index](runs/evidence-index-20261211.md).
+
+| Homepage | Outcome | Notes |
+|---|---|---|
+| South Shore Hyundai | `confirmed` | Visible thank-you message; a prior separate run on this site returned `validation_error`. |
+| Toyota of Stamford | `confirmed` | Visible “We have received your information” message. |
+| Lute Riley Honda | `confirmed` | Visible confirmation message. |
+| Eastside Subaru | `confirmed` | Visible confirmation message. |
+| Hyundai of 110 | `confirmed` | Visible thank-you message. |
+| Shop Empire Hyundai of New Rochelle | `confirmed` | Visible confirmation message; optional SMS box stayed unchecked. |
+| Ed Napleton Honda | `confirmed` | Visible “We have received your information” message. |
+| Jeff Wyler Springfield Chevrolet | `likely_submitted` | POST returned 200 and form closed, but no confirmation text; not counted. |
+| Chicago Northside Toyota | `no_inquiry_form` | Reached a vehicle page but no inquiry trigger in the live run; no lead sent. |
+| Toyota on Western | `consent_required` | Headed dry run found a required, prechecked marketing SMS opt-in. The tool cleared it and stopped before Submit. |
+
+The Toyota on Western run exposed two consent-handling gaps: the site had a
+preselected marketing checkbox, and its control was marked required. The tool
+now clears preselected marketing or Terms boxes, never checks marketing even if
+required, and reports `consent_required` without submitting when the form needs
+marketing opt-in or Terms acceptance. It also detects submit copy that says
+submitting explicitly accepts Terms of Use. Regression tests cover both cases.
+
+Additional headed qualification runs are recorded under
+[`runs/expanded-visible-20261211`](runs/expanded-visible-20261211). Sites that
+were bot-protected, timed out, lacked a vehicle/form path, or required consent
+were not submitted.
+
+**Earlier headless dry runs: 11 candidate homepages.** Each run attempted to load the homepage, find new inventory, open a vehicle and fill a form, stopping before the intended submit click. These runs used headless Chromium from one network before the click-through changes. The candidates came from the research step, not from the reviewer.
+
+| Outcome | Count | Sites |
+|---|---|---|
+| `dry_run_ready`: reached a filled form in a dialog | 3 | South Shore Hyundai (re-run on the final code), Hyundai of 110 (Farmingdale) and Shop Empire Hyundai of New Rochelle (last run before the review fixes) |
+| `blocked_bot_protection`: Akamai "Access Denied" (6) or Cloudflare challenge (1) | 7 | Toyota of Greensboro, Toyota of Stamford, Jeff Wyler Springfield Chevrolet, Luteri Honda, Honda of Tomball, East Side Subaru, Nissan of Bradenton |
+| `no_vehicle_detail_page` | 1 | Riverhead Hyundai |
+| `validation_error`: first live run | 1 | South Shore Hyundai (see above) |
+| `confirmed`: second live run | 1 | South Shore Hyundai (see above) |
+
+The 7 blocks come from a run made before the last vehicle-page rule change. That change does not touch block detection. Two of the 7 blocks were checked by reading the screenshots (Jeff Wyler and Nissan of Bradenton). The other five were classified by the same detection and were not checked by eye. A plain HTTP request with no browser gets the same 403 from the six Akamai sites and the Cloudflare site, so the block is not only about the browser. The four Hyundai sites return HTTP 200 from the same connection.
+
+**Visible dry runs on the previously blocked sites, December 11, 2026.** These
+headed checks exercise click-through navigation and embedded form discovery,
+not submission. They are from one network and use the candidates above, not the
+reviewer's test set. The runs use the dry-run HTTP guard described above; it can
+prevent pages that depend on POST requests from loading or functioning. Reports
+and screenshots are recorded in [`runs/visible-final-pass-20261211`](runs/visible-final-pass-20261211),
+with the seven-site summary in [`summary.csv`](runs/visible-final-pass-20261211/summary.csv).
+
+| Site | Final guarded outcome | Observation |
+|---|---|---|
+| Toyota of Greensboro | `dry_run_ready` | Clicked the Lectrium form link in its iframe; found First Name, Last Name, Email and optional Phone. |
+| Toyota of Stamford | `dry_run_ready` | Reached and filled a form in the visible browser. |
+| Jeff Wyler Springfield Chevrolet | `dry_run_ready` | Opened the Confirm Availability dialog and found its form. The chat iframe intercepted pointer clicks, so the tool activated this dialog-marked button with Enter. |
+| Lute Riley Honda | `dry_run_ready` | Reached and filled a form in the visible browser. |
+| Honda of Tomball | `blocked_bot_protection` | Stopped at a bot-protection page. |
+| Eastside Subaru | `dry_run_ready` | Reached and filled a form in the visible browser. |
+| Nissan of Bradenton | `dry_run_ready` | Reached and filled a form in the visible browser. |
+
+The Toyota failure was diagnosed by comparing the headed run with manual visible
+browsing: the “Open Unlock Price & Speak with Expert form” link was present in
+the Lectrium iframe, but a dealership page layer intercepted pointer hit-testing.
+The tool now prefers that explicit form route over the separate SmartPath price
+link, re-resolves controls after widget re-renders, and uses keyboard activation
+only for explicit form links or dialog-marked buttons when the pointer target is
+covered. The final seven-site dry run reached filled forms on six sites; it
+confirmed zero leads because submission was disabled.
+
+**What this means for the 7-of-10 bar:** the sample produced 7 confirmed outcomes from 10 distinct homepages. The reviewer may choose different sites, so this demonstrates the tool on the tested sample rather than guaranteeing performance on unknown domains. Dry-run readiness and `likely_submitted` are not confirmed successes.
+
+Two bugs found during the dry runs are fixed. First, a promo listing page was accepted as a vehicle page, so the page check now rejects listing pages. Second, a vehicle page with a "similar vehicles" carousel was rejected, so the check now uses the VIN in the URL when there is one. A third bug, where a page navigation interrupted a read, is handled by a retry.
+
+## Known limitations
+
+- **Access varies by site and run.** Earlier headless tests encountered seven bot-protection blocks. The tool reports a detected block or challenge; it does not solve a challenge. The same site can behave differently between a headless run and a visible browser run, so results are observations rather than a guarantee for another network or session.
+- **The expanded sample used nine live-mode runs across distinct sites:** seven confirmed, one `likely_submitted`, and one `no_inquiry_form`. Toyota on Western was separately stopped in headed dry-run mode with `consent_required`. A live test can create a real lead in a dealership system and prompt follow-up; test campaigns require owner approval. The tool makes one attempt per site and never retries.
+- **Required fields it cannot fill block the submit.** The tool fills the fields it can classify. A required field it cannot classify, or one that needs a specific value such as a VIN, a price or a date, leaves the form blocked. The run then reports `validation_error` or `not_confirmed`.
+- **Platform coverage is limited.** The fixtures are small hand-built pages, not copies of dealer platforms. Reaching a form on the tested sites does not establish coverage of other dealership layouts.
+- **Vehicle pages without links.** If a listing has no vehicle links, the tool tries click-through and then sitemap vehicle URLs. On Riverhead Hyundai's listing no vehicle page was found, so the run stops with `no_vehicle_detail_page`.
+- **Listing and vehicle pages are told apart by VIN and stock count.** A detail page with three or more VINs is accepted only when its URL carries that vehicle's own VIN. Otherwise a page with more than two VINs or stock numbers is treated as a listing, and the tool tries the next candidate.
+- **Confirmation is read from text and URLs.** A site that confirms only by email, or by a page the tool does not recognise, is reported as `not_confirmed`. `likely_submitted` (a 2xx or 3xx POST with the form closing) is not counted as a confirmation.
+- **Test values are untested against real validators.** Some dealer forms may reject example.com addresses or 555-01XX numbers. That would show up as `validation_error`.
+- **Forms that need more than one step fail.** Phone-only leads, multi-step wizards, login walls and forms that require a VIN, price or appointment time are out of scope.
+- **Time limit.** Each site runs in its own process and is stopped at `--budget` plus 90 seconds, which closes the browser. A run that hits the limit reports `timeout`.
+- **Headed and headless runs can differ.** Visible runs are useful for observing navigation; a successful visible dry run does not establish that a headless run or a live submission will succeed.

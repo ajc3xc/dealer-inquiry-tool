@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Honda Odyssey EX | Lakeside Motors</title>
+<style>
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; }
+header { background: #1d3557; padding: 12px 24px; }
+header a { color: #fff; margin-right: 18px; text-decoration: none; }
+main { padding: 24px; min-height: 60vh; }
+footer { background: #eee; padding: 16px 24px; }
+#widget { margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+<nav>
+<a href="/">Home</a>
+<a href="/new-vehicles/">New Vehicles</a>
+<a href="/used-vehicles/">Used Vehicles</a>
+<a href="/service/">Service</a>
+</nav>
+</header>
+<main>
+<h1>2026 Honda Odyssey EX</h1>
+<p>VIN: 5FNRL6H50NB500050</p>
+<p>Stock #: C1005</p>
+<p>Price: $42150</p>
+<button id="check-availability">Check Availability</button>
+<div id="widget" style="display:none"><iframe id="lead-frame" src="/lead-widget/" width="400" height="460" title="Lead form"></iframe></div>
+</main>
+<footer>
+<form onsubmit="event.preventDefault()">
+<input type="email" name="newsletter_email" placeholder="Email address">
+<button type="button">Sign Up</button>
+</form>
+</footer>
+<script>
+document.getElementById('check-availability').addEventListener('click', function () {
+  document.getElementById('widget').style.display = 'block';
+});
+</script>
+</body>
+</html>

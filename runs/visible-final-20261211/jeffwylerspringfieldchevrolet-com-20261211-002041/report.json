@@ -1,0 +1,51 @@
+{
+  "homepage": "https://jeffwylerspringfieldchevrolet.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+  "vehicle_url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+      "detail": "nav link \"New Vehicles Under $30K\" (score 12); 27 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+      "detail": "\"Get More Info\": no form; \"Confirm Availability\": click failed (TimeoutError: Locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Confirm Availability\", exact=True).first\n    - locator resolved to <button type=\"button\" target=\"dialog\" data-width=\"375\" data-di-trigger=\"77\" data-location=\"vehicle-eprice-button\" class=\"btn btn-block btn-primary dialog\" href=\"/eprice-form.htm?itemId=b6794342ac184ff978a9883d5d4b3587&vehicleId=b6794342ac184ff978a9883d5d4b3587\">Confirm Availability</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <iframe title=\"Chat\" frameborder=\"0\" aria-label=\"Chat window\" allow=\"camera *; microphone *;\" data-gtm-yt-inspected-51=\"true\" data-gtm-yt-inspected-56=\"true\" data-gtm-yt-inspected-79=\"true\" data-gtm-yt-inspected-86=\"true\" id=\"easyXDM_default6573_provider\" name=\"easyXDM_default6573_provider\" src=\"https://app.carnow.com/chat/customer_window?key=eAsDEuammIdJonIAfviiKcmov45rmci0Co5261DlgCcene2p&tree=LIVE_CHAT_24_7&dept=19684&re_engage=true&vin=KL77LGEP4TC314643&__ga_client_sessions=%257B%2522G-FCCPFY3VDF%\u2026></iframe> from <div tabindex=\"0\" role=\"dialog\" id=\"cn_chat_container\" class=\"cn-chat-container cn-sticky\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visi)"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 218 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\visible-final-20261211\\jeffwylerspringfieldchevrolet-com-20261211-002041\\no_form.png"
+  ],
+  "run_dir": "runs\\visible-final-20261211\\jeffwylerspringfieldchevrolet-com-20261211-002041",
+  "started_at": "2026-12-11T00:20:41",
+  "seconds": 55.36
+}

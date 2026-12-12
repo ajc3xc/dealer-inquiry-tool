@@ -1,0 +1,51 @@
+{
+  "homepage": "https://www.elginhyundai.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.elginhyundai.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.elginhyundai.com/new/Hyundai/2027-Hyundai-Kona-91b4afefac18146d3def4bf366ed1912.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.elginhyundai.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.elginhyundai.com/new-inventory/index.htm",
+      "detail": "nav link \"Browse New Vehicles\" (score 12); 24 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.elginhyundai.com/new/Hyundai/2027-Hyundai-Kona-91b4afefac18146d3def4bf366ed1912.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.elginhyundai.com/new/Hyundai/2027-Hyundai-Kona-91b4afefac18146d3def4bf366ed1912.htm",
+      "detail": "\"Confirm Availability\": no form"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 267 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\expanded-visible-20261211\\www-elginhyundai-com-20261211-184910\\no_form.png"
+  ],
+  "run_dir": "runs\\expanded-visible-20261211\\www-elginhyundai-com-20261211-184910",
+  "started_at": "2026-12-11T18:49:10",
+  "seconds": 50.24
+}

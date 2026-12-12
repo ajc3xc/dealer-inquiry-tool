@@ -1,0 +1,284 @@
+[
+  {
+    "homepage": "https://www.toyotaofgreensboro.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-toyotaofgreensboro-com-20261210-013634\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-toyotaofgreensboro-com-20261210-013634",
+    "started_at": "2026-12-10T01:36:34",
+    "seconds": 1.28
+  },
+  {
+    "homepage": "https://www.toyotaofstamford.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-toyotaofstamford-com-20261210-013635\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-toyotaofstamford-com-20261210-013635",
+    "started_at": "2026-12-10T01:36:35",
+    "seconds": 1.45
+  },
+  {
+    "homepage": "https://jeffwylerspringfieldchevrolet.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\jeffwylerspringfieldchevrolet-com-20261210-013637\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\jeffwylerspringfieldchevrolet-com-20261210-013637",
+    "started_at": "2026-12-10T01:36:37",
+    "seconds": 1.5
+  },
+  {
+    "homepage": "https://www.luterileyhonda.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-luterileyhonda-com-20261210-013639\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-luterileyhonda-com-20261210-013639",
+    "started_at": "2026-12-10T01:36:39",
+    "seconds": 1.52
+  },
+  {
+    "homepage": "https://www.hondaoftomball.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-hondaoftomball-com-20261210-013641\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-hondaoftomball-com-20261210-013641",
+    "started_at": "2026-12-10T01:36:41",
+    "seconds": 6.97
+  },
+  {
+    "homepage": "https://www.riverheadhyundai.com/",
+    "dry_run": true,
+    "outcome": "no_vehicle_detail_page",
+    "inventory_url": "https://www.riverheadhyundai.com/searchnew.aspx?intransit=1",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.riverheadhyundai.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.riverheadhyundai.com/searchnew.aspx?intransit=1",
+        "detail": "nav link \"New Vehicles\" (score 12); 2 vehicle links, 0 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": false,
+        "url": "https://www.riverheadhyundai.com/2024-model-sell-down.html",
+        "detail": "https://www.riverheadhyundai.com/2024-model-sell-down.html: https://www.riverheadhyundai.com/2024-model-sell-down.html: no VIN, stock number or year heading; https://www.riverheadhyundai.com/2025-model-sell-down.html: https://www.riverheadhyundai.com/2025-model-sell-down.html: no VIN, stock number or year heading; sitemap https://www.riverheadhyundai.com/2024-model-sell-down.html: https://www.riverheadhyundai.com/2024-model-sell-down.html: no VIN, stock number or year heading"
+      }
+    ],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-riverheadhyundai-com-20261210-013648\\no_vehicle.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-riverheadhyundai-com-20261210-013648",
+    "started_at": "2026-12-10T01:36:48",
+    "seconds": 42.09
+  },
+  {
+    "homepage": "https://www.southshorehyundai.com/",
+    "dry_run": true,
+    "outcome": "no_vehicle_detail_page",
+    "inventory_url": "https://www.southshorehyundai.com/searchnew.aspx",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.southshorehyundai.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.southshorehyundai.com/searchnew.aspx",
+        "detail": "nav link \"New Vehicles\" (score 12); 24 vehicle links, 12 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": false,
+        "url": "https://www.southshorehyundai.com/2022-hyundai-sonata-specs-and-features.html",
+        "detail": "https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A35TU503721: https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A35TU503721: no VIN, stock number or year heading; https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902: https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902: no VIN, stock number or year heading; https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A30TU504016: https://www.southshorehyundai.com/new-Valley+Stream-2026-Hy"
+      }
+    ],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-southshorehyundai-com-20261210-013730\\no_vehicle.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-southshorehyundai-com-20261210-013730",
+    "started_at": "2026-12-10T01:37:30",
+    "seconds": 64.78
+  },
+  {
+    "homepage": "https://www.hyundaiof110.com/",
+    "dry_run": true,
+    "outcome": "no_vehicle_detail_page",
+    "inventory_url": "https://www.hyundaiof110.com/searchnew.aspx",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.hyundaiof110.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.hyundaiof110.com/searchnew.aspx",
+        "detail": "nav link \"New\" (score 8); 12 vehicle links, 12 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": false,
+        "url": "https://www.hyundaiof110.com/new-Farmingdale-2027-Hyundai-Santa&#x2B;Fe-SEL&#x2B;AWD-5NMP2DGL0VH244304",
+        "detail": "https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG6TU302806: https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG6TU302806: no VIN, stock number or year heading; https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG4TU293491: https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG4TU293491: no VIN, stock number or year heading; https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG3TU296382: https://www.hyundaiof110"
+      }
+    ],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-hyundaiof110-com-20261210-013835\\no_vehicle.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-hyundaiof110-com-20261210-013835",
+    "started_at": "2026-12-10T01:38:35",
+    "seconds": 64.02
+  },
+  {
+    "homepage": "https://www.shopempirehyundaiofnewrochelle.com/",
+    "dry_run": true,
+    "outcome": "error",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "Error: Page.evaluate: Execution context was destroyed, most likely because of a navigation",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.shopempirehyundaiofnewrochelle.com/",
+        "detail": "HTTP 200"
+      }
+    ],
+    "fields": [],
+    "screenshots": [],
+    "run_dir": "runs\\final-dry-run-2\\www-shopempirehyundaiofnewrochelle-com-20261210-013940",
+    "started_at": "2026-12-10T01:39:40",
+    "seconds": 8.44
+  },
+  {
+    "homepage": "https://www.eastsidesubaru.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-eastsidesubaru-com-20261210-013948\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-eastsidesubaru-com-20261210-013948",
+    "started_at": "2026-12-10T01:39:48",
+    "seconds": 1.48
+  },
+  {
+    "homepage": "https://www.nissanofbradenton.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [],
+    "fields": [],
+    "screenshots": [
+      "runs\\final-dry-run-2\\www-nissanofbradenton-com-20261210-013950\\blocked.png"
+    ],
+    "run_dir": "runs\\final-dry-run-2\\www-nissanofbradenton-com-20261210-013950",
+    "started_at": "2026-12-10T01:39:50",
+    "seconds": 1.3
+  }
+]

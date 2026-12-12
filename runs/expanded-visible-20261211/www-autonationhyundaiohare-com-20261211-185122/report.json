@@ -1,0 +1,51 @@
+{
+  "homepage": "https://www.autonationhyundaiohare.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.autonationhyundaiohare.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.autonationhyundaiohare.com/new/Hyundai/2027-Hyundai-Kona-e5421c96ac180936a0a72ed81d013426.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.autonationhyundaiohare.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.autonationhyundaiohare.com/new-inventory/index.htm",
+      "detail": "nav link \"All New Inventory\" (score 12); 24 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.autonationhyundaiohare.com/new/Hyundai/2027-Hyundai-Kona-e5421c96ac180936a0a72ed81d013426.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.autonationhyundaiohare.com/new/Hyundai/2027-Hyundai-Kona-e5421c96ac180936a0a72ed81d013426.htm",
+      "detail": "no inquiry trigger on the page"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 315 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\expanded-visible-20261211\\www-autonationhyundaiohare-com-20261211-185122\\no_form.png"
+  ],
+  "run_dir": "runs\\expanded-visible-20261211\\www-autonationhyundaiohare-com-20261211-185122",
+  "started_at": "2026-12-11T18:51:22",
+  "seconds": 55.38
+}

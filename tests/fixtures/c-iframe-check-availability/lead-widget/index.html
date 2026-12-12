@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Form</title>
+<style>
+body { margin: 12px; font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 14px; }
+label { display: block; margin: 0 0 8px; }
+input[type="text"], input[type="email"], input[type="tel"], textarea { width: 100%; box-sizing: border-box; padding: 5px; margin-top: 2px; }
+textarea { height: 60px; }
+label.consent { display: flex; gap: 6px; align-items: flex-start; }
+label.consent input { margin-top: 2px; }
+button { padding: 6px 16px; }
+</style>
+</head>
+<body>
+<form id="lead">
+<label>First Name <input name="first_name" required></label>
+<label>Last Name <input name="last_name" required></label>
+<label>Email Address <input type="email" name="email" required></label>
+<label>Mobile Phone <input type="tel" name="phone" required></label>
+<label>Message <textarea name="message"></textarea></label>
+<label class="consent"><input type="checkbox" name="consent" required> I agree to be contacted about this vehicle</label>
+<button type="submit">Send</button>
+</form>
+<div id="done" style="display:none">Thank you. Your inquiry was sent.</div>
+<script>
+document.getElementById('lead').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var form = this;
+  fetch('/lead-submit', {method: 'POST', body: new FormData(form)});
+  form.style.display = 'none';
+  document.getElementById('done').style.display = 'block';
+});
+</script>
+</body>
+</html>

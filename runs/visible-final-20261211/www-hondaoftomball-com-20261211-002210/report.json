@@ -1,0 +1,33 @@
+{
+  "homepage": "https://www.hondaoftomball.com/",
+  "dry_run": true,
+  "outcome": "blocked_bot_protection",
+  "inventory_url": "",
+  "vehicle_url": "",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.hondaoftomball.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 20 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\visible-final-20261211\\www-hondaoftomball-com-20261211-002210\\blocked.png"
+  ],
+  "run_dir": "runs\\visible-final-20261211\\www-hondaoftomball-com-20261211-002210",
+  "started_at": "2026-12-11T00:22:10",
+  "seconds": 19.78
+}

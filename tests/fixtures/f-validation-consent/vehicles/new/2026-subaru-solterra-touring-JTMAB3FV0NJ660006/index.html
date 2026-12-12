@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Subaru Solterra Touring | Lakeside Motors</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; color: #222; }
+nav { background: #1d3557; padding: 12px 20px; }
+nav a { color: #fff; margin-right: 18px; text-decoration: none; }
+main { padding: 20px; max-width: 560px; }
+form label { display: block; margin-top: 10px; }
+form input, form select { display: block; width: 100%; box-sizing: border-box; padding: 6px; margin-top: 4px; }
+form input[type="checkbox"] { display: inline-block; width: auto; margin-right: 6px; }
+form label:has(> input[type="checkbox"]) { font-weight: normal; }
+button { margin-top: 14px; padding: 8px 16px; }
+.error { color: #b00020; display: block; margin-top: 10px; }
+</style>
+</head>
+<body>
+<nav>
+<a href="/">Home</a>
+<a href="/vehicles/new/">New Vehicles</a>
+<a href="/used/">Used</a>
+<a href="/parts/">Parts</a>
+</nav>
+<main>
+<h1>2026 Subaru Solterra Touring</h1>
+<p>VIN: JTMAB3FV0NJ660006</p>
+<p>Stock #: STK3006</p>
+<p>Price: $44995</p>
+
+<form id="inquiry">
+<label for="first_name">First Name</label>
+<input id="first_name" name="first_name" required>
+<label for="last_name">Last Name</label>
+<input id="last_name" name="last_name" required>
+<label for="email">Email</label>
+<input id="email" type="email" name="email" required>
+<label for="phone">Phone</label>
+<input id="phone" type="tel" name="phone" required>
+<label for="interest">Interested In</label>
+<select id="interest" name="interest">
+<option value="">Select one...</option>
+<option value="new-purchase">New Vehicle Purchase</option>
+<option value="test-drive">Test Drive</option>
+<option value="service">Service</option>
+</select>
+<label for="contact_method">Preferred Contact</label>
+<select id="contact_method" name="contact_method">
+<option value="">Choose...</option>
+<option value="email">Email</option>
+<option value="phone">Phone</option>
+<option value="text">Text Message</option>
+</select>
+<label><input type="checkbox" name="consent"> I agree to the Privacy Policy and to be contacted about this vehicle</label>
+<label><input type="checkbox" name="offers"> Send me special offers by text message</label>
+<input type="text" name="company_url" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off">
+<button type="submit">Submit Request</button>
+</form>
+<p id="messages"></p>
+</main>
+<script>
+var form = document.getElementById('inquiry');
+var messages = document.getElementById('messages');
+form.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  if (!form.querySelector('input[name="consent"]').checked) {
+    messages.innerHTML = '<span class="error">Please check the box to agree to the Privacy Policy.</span>';
+    return;
+  }
+  await fetch('/submit', {method: 'POST', body: new FormData(form)});
+  messages.textContent = 'Thank you! Your request has been submitted.';
+  form.style.display = 'none';
+});
+</script>
+</body>
+</html>

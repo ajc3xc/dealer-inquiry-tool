@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Dodge Durango GT | Lakeside Motors</title>
+<style>
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; }
+header { background: #1d3557; padding: 12px 24px; }
+header a { color: #fff; margin-right: 18px; text-decoration: none; }
+main { padding: 24px; min-height: 60vh; }
+#ask-panel { margin-top: 16px; border: 1px solid #ccc; padding: 16px; max-width: 420px; }
+#ask-panel label { display: block; margin-bottom: 10px; }
+#ask-panel input, #ask-panel textarea { display: block; width: 100%; box-sizing: border-box; padding: 5px; margin-top: 3px; }
+#ask-panel textarea { height: 70px; }
+</style>
+</head>
+<body>
+<header>
+<nav>
+<a href="/">Home</a>
+<a href="/cars/new/">New Cars</a>
+<a href="/cars/used/">Used Cars</a>
+<a href="/finance/">Finance</a>
+</nav>
+</header>
+<main>
+<h1>2026 Dodge Durango GT</h1>
+<p>VIN: 1C4RDJDG0NC900090</p>
+<p>Stock #: D1009</p>
+<p>Price: $51995</p>
+<p><a href="mailto:sales@lakesidemotors.example">Email Us</a></p>
+<button id="ask">Ask a Question</button>
+<div id="ask-panel" style="display:none">
+<form id="ask-form">
+<label>Your Name <input name="name" required></label>
+<label>Email <input type="email" name="email" required></label>
+<label>Phone (optional) <input type="tel" name="phone"></label>
+<label>Question <textarea name="question" required></textarea></label>
+<button type="submit">Send Question</button>
+</form>
+<p id="ask-result"></p>
+</div>
+</main>
+<script>
+document.getElementById('ask').addEventListener('click', function () {
+  document.getElementById('ask-panel').style.display = 'block';
+});
+document.getElementById('ask-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var form = this;
+  fetch('/ask', {method: 'POST', body: new FormData(form)});
+  form.style.display = 'none';
+  document.getElementById('ask-result').textContent = 'Thanks! We have received your question and will reply soon.';
+});
+</script>
+</body>
+</html>

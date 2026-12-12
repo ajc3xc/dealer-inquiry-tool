@@ -1,0 +1,394 @@
+[
+  {
+    "homepage": "https://jeffwylerspringfieldchevrolet.com/",
+    "dry_run": true,
+    "outcome": "no_inquiry_form",
+    "inventory_url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+    "vehicle_url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.jeffwylerspringfieldchevrolet.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+        "detail": "nav link \"New Vehicles Under $30K\" (score 12); 27 vehicle links, 0 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": true,
+        "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+        "detail": "clicked vehicle link \"\" (score 7)"
+      },
+      {
+        "name": "open_inquiry_form",
+        "ok": false,
+        "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+        "detail": "\"Get More Info\": no form; \"Confirm Availability\": click failed (TimeoutError: Locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Confirm Availability\", exact=True).first\n    - locator resolved to <button type=\"button\" target=\"dialog\" data-width=\"375\" data-di-trigger=\"77\" data-location=\"vehicle-eprice-button\" class=\"btn btn-block btn-primary dialog\" href=\"/eprice-form.htm?itemId=b6794342ac184ff978a9883d5d4b3587&vehicleId=b6794342ac184ff978a9883d5d4b3587\">Confirm Availability</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <iframe title=\"Chat\" frameborder=\"0\" aria-label=\"Chat window\" allow=\"camera *; microphone *;\" data-gtm-yt-inspected-51=\"true\" data-gtm-yt-inspected-56=\"true\" data-gtm-yt-inspected-79=\"true\" data-gtm-yt-inspected-86=\"true\" id=\"easyXDM_default6573_provider\" name=\"easyXDM_default6573_provider\" src=\"https://app.carnow.com/chat/customer_window?key=eAsDEuammIdJonIAfviiKcmov45rmci0Co5261DlgCcene2p&tree=LIVE_CHAT_24_7&dept=19684&re_engage=true&vin=KL77LGEP4TC314643&__ga_client_sessions=%257B%2522G-FCCPFY3VDF%\u2026></iframe> from <div tabindex=\"0\" role=\"dialog\" id=\"cn_chat_container\" class=\"cn-chat-container cn-sticky\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visi)"
+      },
+      {
+        "name": "dry_run_network_guard",
+        "ok": true,
+        "url": "",
+        "detail": "blocked 218 non-read HTTP request(s); service workers disabled"
+      }
+    ],
+    "fields": [],
+    "screenshots": [
+      "runs\\visible-final-20261211\\jeffwylerspringfieldchevrolet-com-20261211-002041\\no_form.png"
+    ],
+    "run_dir": "runs\\visible-final-20261211\\jeffwylerspringfieldchevrolet-com-20261211-002041",
+    "started_at": "2026-12-11T00:20:41",
+    "seconds": 55.36
+  },
+  {
+    "homepage": "https://www.eastsidesubaru.com/",
+    "dry_run": true,
+    "outcome": "dry_run_ready",
+    "inventory_url": "https://www.eastsidesubaru.com/new-inventory/index.htm",
+    "vehicle_url": "https://www.eastsidesubaru.com/new/Subaru/2026-Subaru-WRX-seattle-61814192ac18013719a6da343dcb5953.htm",
+    "form_location": "dialog",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.eastsidesubaru.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.eastsidesubaru.com/new-inventory/index.htm",
+        "detail": "nav link \"All New Subaru Inventory\" (score 8); 15 vehicle links, 1 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": true,
+        "url": "https://www.eastsidesubaru.com/new/Subaru/2026-Subaru-WRX-seattle-61814192ac18013719a6da343dcb5953.htm",
+        "detail": "clicked vehicle link \"\" (score 7)"
+      },
+      {
+        "name": "open_inquiry_form",
+        "ok": true,
+        "url": "https://www.eastsidesubaru.com/new/Subaru/2026-Subaru-WRX-seattle-61814192ac18013719a6da343dcb5953.htm",
+        "detail": "clicked \"Confirm Availability\" (score 9), form score 15"
+      },
+      {
+        "name": "dry_run_network_guard",
+        "ok": true,
+        "url": "",
+        "detail": "blocked 114 non-read HTTP request(s); service workers disabled"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "first_name",
+        "label": "First name*",
+        "action": "filled"
+      },
+      {
+        "kind": "last_name",
+        "label": "Last name*",
+        "action": "filled"
+      },
+      {
+        "kind": "email",
+        "label": "Email*",
+        "action": "filled"
+      },
+      {
+        "kind": "phone",
+        "label": "Phone",
+        "action": "filled"
+      },
+      {
+        "kind": "message",
+        "label": "Comments",
+        "action": "filled"
+      }
+    ],
+    "screenshots": [
+      "runs\\visible-final-20261211\\www-eastsidesubaru-com-20261211-002137\\form_filled.png"
+    ],
+    "run_dir": "runs\\visible-final-20261211\\www-eastsidesubaru-com-20261211-002137",
+    "started_at": "2026-12-11T00:21:37",
+    "seconds": 32.14
+  },
+  {
+    "homepage": "https://www.hondaoftomball.com/",
+    "dry_run": true,
+    "outcome": "blocked_bot_protection",
+    "inventory_url": "",
+    "vehicle_url": "",
+    "form_location": "",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.hondaoftomball.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "dry_run_network_guard",
+        "ok": true,
+        "url": "",
+        "detail": "blocked 20 non-read HTTP request(s); service workers disabled"
+      }
+    ],
+    "fields": [],
+    "screenshots": [
+      "runs\\visible-final-20261211\\www-hondaoftomball-com-20261211-002210\\blocked.png"
+    ],
+    "run_dir": "runs\\visible-final-20261211\\www-hondaoftomball-com-20261211-002210",
+    "started_at": "2026-12-11T00:22:10",
+    "seconds": 19.78
+  },
+  {
+    "homepage": "https://www.luterileyhonda.com/",
+    "dry_run": true,
+    "outcome": "dry_run_ready",
+    "inventory_url": "https://www.luterileyhonda.com/new-inventory/index.htm",
+    "vehicle_url": "https://www.luterileyhonda.com/new/Honda/2027-Honda-HR-V-440fd553ac182f099195f5309fa57b00.htm",
+    "form_location": "dialog",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.luterileyhonda.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.luterileyhonda.com/new-inventory/index.htm",
+        "detail": "clicked nav link \"New Vehicles\" (score 12); 24 vehicle links, 0 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": true,
+        "url": "https://www.luterileyhonda.com/new/Honda/2027-Honda-HR-V-440fd553ac182f099195f5309fa57b00.htm",
+        "detail": "clicked vehicle link \"\" (score 7)"
+      },
+      {
+        "name": "open_inquiry_form",
+        "ok": true,
+        "url": "https://www.luterileyhonda.com/new/Honda/2027-Honda-HR-V-440fd553ac182f099195f5309fa57b00.htm",
+        "detail": "clicked \"GET TODAY'S PRICE\" (score 10), form score 15"
+      },
+      {
+        "name": "dry_run_network_guard",
+        "ok": true,
+        "url": "",
+        "detail": "blocked 334 non-read HTTP request(s); service workers disabled"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "first_name",
+        "label": "First Name*",
+        "action": "filled"
+      },
+      {
+        "kind": "last_name",
+        "label": "Last Name*",
+        "action": "filled"
+      },
+      {
+        "kind": "email",
+        "label": "Email*",
+        "action": "filled"
+      },
+      {
+        "kind": "phone",
+        "label": "Home Phone",
+        "action": "filled"
+      },
+      {
+        "kind": "message",
+        "label": "Comments",
+        "action": "filled"
+      }
+    ],
+    "screenshots": [
+      "runs\\visible-final-20261211\\www-luterileyhonda-com-20261211-002230\\form_filled.png"
+    ],
+    "run_dir": "runs\\visible-final-20261211\\www-luterileyhonda-com-20261211-002230",
+    "started_at": "2026-12-11T00:22:30",
+    "seconds": 44.66
+  },
+  {
+    "homepage": "https://www.nissanofbradenton.com/",
+    "dry_run": true,
+    "outcome": "dry_run_ready",
+    "inventory_url": "https://www.nissanofbradenton.com/new-inventory/index.htm",
+    "vehicle_url": "https://www.nissanofbradenton.com/new/Nissan/2027-Nissan-Kicks-baafc7f8ac182688797bebd5f7315f75.htm",
+    "form_location": "dialog",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.nissanofbradenton.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.nissanofbradenton.com/new-inventory/index.htm",
+        "detail": "clicked nav link \"New Vehicles\" (score 12); 20 vehicle links, 0 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": true,
+        "url": "https://www.nissanofbradenton.com/new/Nissan/2027-Nissan-Kicks-baafc7f8ac182688797bebd5f7315f75.htm",
+        "detail": "clicked vehicle link \"\" (score 7)"
+      },
+      {
+        "name": "open_inquiry_form",
+        "ok": true,
+        "url": "https://www.nissanofbradenton.com/new/Nissan/2027-Nissan-Kicks-baafc7f8ac182688797bebd5f7315f75.htm",
+        "detail": "clicked \"Check Availability Confirm This Vehicle's Availability\" (score 9), form score 16"
+      },
+      {
+        "name": "dry_run_network_guard",
+        "ok": true,
+        "url": "",
+        "detail": "blocked 252 non-read HTTP request(s); service workers disabled"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "first_name",
+        "label": "First Name*",
+        "action": "filled"
+      },
+      {
+        "kind": "last_name",
+        "label": "Last Name*",
+        "action": "filled"
+      },
+      {
+        "kind": "email",
+        "label": "Email*",
+        "action": "filled"
+      },
+      {
+        "kind": "phone",
+        "label": "Phone*",
+        "action": "filled"
+      },
+      {
+        "kind": "message",
+        "label": "Comments",
+        "action": "filled"
+      }
+    ],
+    "screenshots": [
+      "runs\\visible-final-20261211\\www-nissanofbradenton-com-20261211-002315\\form_filled.png"
+    ],
+    "run_dir": "runs\\visible-final-20261211\\www-nissanofbradenton-com-20261211-002315",
+    "started_at": "2026-12-11T00:23:15",
+    "seconds": 32.41
+  },
+  {
+    "homepage": "https://www.toyotaofstamford.com/",
+    "dry_run": true,
+    "outcome": "dry_run_ready",
+    "inventory_url": "https://www.toyotaofstamford.com/new-inventory/index.htm",
+    "vehicle_url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+    "form_location": "dialog",
+    "submit_text": "",
+    "confirmation": "",
+    "error_text": "",
+    "error": "",
+    "stages": [
+      {
+        "name": "load_homepage",
+        "ok": true,
+        "url": "https://www.toyotaofstamford.com/",
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "find_new_inventory",
+        "ok": true,
+        "url": "https://www.toyotaofstamford.com/new-inventory/index.htm",
+        "detail": "clicked nav link \"New Inventory\" (score 12); 20 vehicle links, 0 view-details controls"
+      },
+      {
+        "name": "find_vehicle_detail",
+        "ok": true,
+        "url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+        "detail": "clicked vehicle link \"\" (score 7)"
+      },
+      {
+        "name": "open_inquiry_form",
+        "ok": true,
+        "url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+        "detail": "clicked \"Request More Info\" (score 9), form score 16"
+      },
+      {
+        "name": "dry_run_network_guard",
+        "ok": true,
+        "url": "",
+        "detail": "blocked 150 non-read HTTP request(s); service workers disabled"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "first_name",
+        "label": "First Name*",
+        "action": "filled"
+      },
+      {
+        "kind": "last_name",
+        "label": "Last Name*",
+        "action": "filled"
+      },
+      {
+        "kind": "email",
+        "label": "Email*",
+        "action": "filled"
+      },
+      {
+        "kind": "phone",
+        "label": "Phone",
+        "action": "filled"
+      },
+      {
+        "kind": "message",
+        "label": "Comments",
+        "action": "filled"
+      }
+    ],
+    "screenshots": [
+      "runs\\visible-final-20261211\\www-toyotaofstamford-com-20261211-002348\\form_filled.png"
+    ],
+    "run_dir": "runs\\visible-final-20261211\\www-toyotaofstamford-com-20261211-002348",
+    "started_at": "2026-12-11T00:23:48",
+    "seconds": 32.91
+  }
+]

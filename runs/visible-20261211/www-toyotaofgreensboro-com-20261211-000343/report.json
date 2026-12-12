@@ -1,0 +1,51 @@
+{
+  "homepage": "https://www.toyotaofgreensboro.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.toyotaofgreensboro.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.toyotaofgreensboro.com/new/Toyota/2027-Toyota-Camry-0e2b31f7ac18150fc7e843b24e70fd68.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.toyotaofgreensboro.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.toyotaofgreensboro.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"View All New Toyota Vehicles\" (score 8); 20 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.toyotaofgreensboro.com/new/Toyota/2027-Toyota-Camry-0e2b31f7ac18150fc7e843b24e70fd68.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.toyotaofgreensboro.com/new/Toyota/2027-Toyota-Camry-0e2b31f7ac18150fc7e843b24e70fd68.htm",
+      "detail": "\"Open Unlock Price & Speak with Expert form\": click failed; \"Unlock Price\": no form"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 189 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\visible-20261211\\www-toyotaofgreensboro-com-20261211-000343\\no_form.png"
+  ],
+  "run_dir": "runs\\visible-20261211\\www-toyotaofgreensboro-com-20261211-000343",
+  "started_at": "2026-12-11T00:03:43",
+  "seconds": 46.09
+}

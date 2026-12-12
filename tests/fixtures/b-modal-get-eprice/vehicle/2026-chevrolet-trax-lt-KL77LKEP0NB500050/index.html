@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Chevrolet Trax LT</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; color: #222; }
+  nav { display: flex; align-items: center; gap: 20px; background: #3a4a5c; padding: 12px 24px; }
+  nav a { color: #fff; text-decoration: none; }
+  .dropdown { position: relative; }
+  .dropdown-toggle { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; padding: 0; }
+  .submenu { position: absolute; top: 100%; left: 0; min-width: 160px; background: #fff; border: 1px solid #ccc; padding: 8px; z-index: 10; }
+  .submenu a { display: block; color: #222; padding: 6px 4px; }
+  main { padding: 24px; }
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+  .actions button, .actions a { padding: 10px 16px; border: 1px solid #1d3557; border-radius: 4px; background: #1d3557; color: #fff; text-decoration: none; cursor: pointer; font-size: 16px; }
+  #lead-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); }
+  #lead-modal .modal-box { position: relative; background: #fff; max-width: 420px; margin: 60px auto; padding: 24px; border-radius: 6px; }
+  #lead-modal .close { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 24px; cursor: pointer; }
+  #lead-modal label { display: block; font-weight: bold; margin-top: 10px; }
+  #lead-modal input, #lead-modal textarea { width: 100%; box-sizing: border-box; padding: 8px; }
+  #lead-modal button[type="submit"] { margin-top: 16px; padding: 10px 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="dropdown">
+    <button class="dropdown-toggle" type="button">Inventory</button>
+    <div class="submenu" style="display:none">
+      <a href="/inventory/used/">Shop Used</a>
+      <a href="/inventory/new/">Shop New</a>
+    </div>
+  </div>
+  <a href="/finance/">Finance</a>
+  <a href="/contact/">Contact</a>
+</nav>
+<main>
+  <h1>2026 Chevrolet Trax LT</h1>
+  <p>VIN: KL77LKEP0NB500050</p>
+  <p>Stock #: CH10005</p>
+  <p>Price: $25,695</p>
+  <div class="actions">
+    <button id="get-eprice" type="button">Get E-Price</button>
+    <a href="tel:+13125550100">Call Us</a>
+    <button type="button">Share</button>
+  </div>
+</main>
+<div id="lead-modal" role="dialog" aria-modal="true" aria-labelledby="lead-title" style="display:none">
+  <div class="modal-box">
+    <h2 id="lead-title">Get Your E-Price</h2>
+    <button class="close" aria-label="Close">&times;</button>
+    <form id="lead-form">
+      <label for="first_name">First Name</label>
+      <input id="first_name" name="first_name" required>
+      <label for="last_name">Last Name</label>
+      <input id="last_name" name="last_name" required>
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" required>
+      <label for="phone">Phone</label>
+      <input id="phone" type="tel" name="phone">
+      <label for="zip">ZIP Code</label>
+      <input id="zip" name="zip">
+      <label for="comments">Comments</label>
+      <textarea id="comments" name="comments"></textarea>
+      <button type="submit">Submit Request</button>
+    </form>
+    <div id="lead-result"></div>
+  </div>
+</div>
+<script>
+  document.querySelector('.dropdown-toggle').addEventListener('mouseover', function () {
+    document.querySelector('.submenu').style.display = 'block';
+  });
+  document.getElementById('get-eprice').addEventListener('click', function () {
+    document.getElementById('lead-modal').style.display = 'block';
+  });
+  document.querySelector('#lead-modal .close').addEventListener('click', function () {
+    document.getElementById('lead-modal').style.display = 'none';
+  });
+  document.getElementById('lead-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    fetch('/lead', { method: 'POST', body: new FormData(form) })
+      .then(function () {
+        document.getElementById('lead-result').textContent = "Thanks! Your request has been received. We'll be in touch.";
+        form.style.display = 'none';
+      });
+  });
+</script>
+</body>
+</html>

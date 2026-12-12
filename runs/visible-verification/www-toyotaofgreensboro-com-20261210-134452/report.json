@@ -1,0 +1,45 @@
+{
+  "homepage": "https://www.toyotaofgreensboro.com",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.toyotaofgreensboro.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.toyotaofgreensboro.com/new/Toyota/2027-Toyota-Camry-0e2b31f7ac18150fc7e843b24e70fd68.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.toyotaofgreensboro.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.toyotaofgreensboro.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"View All New Toyota Vehicles\" (score 8); 20 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.toyotaofgreensboro.com/new/Toyota/2027-Toyota-Camry-0e2b31f7ac18150fc7e843b24e70fd68.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.toyotaofgreensboro.com/new/Toyota/2027-Toyota-Camry-0e2b31f7ac18150fc7e843b24e70fd68.htm",
+      "detail": "\"Unlock Price\": no form"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\visible-verification\\www-toyotaofgreensboro-com-20261210-134452\\no_form.png"
+  ],
+  "run_dir": "runs\\visible-verification\\www-toyotaofgreensboro-com-20261210-134452",
+  "started_at": "2026-12-10T13:44:52",
+  "seconds": 45.94
+}

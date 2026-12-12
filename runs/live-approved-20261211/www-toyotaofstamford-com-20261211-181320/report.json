@@ -1,0 +1,78 @@
+{
+  "homepage": "https://www.toyotaofstamford.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.toyotaofstamford.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+  "form_location": "dialog",
+  "submit_text": "Submit",
+  "confirmation": "igns Sitemap Privacy TEXT CHAT Request More Info close We have received your information and a representative will contact you shor",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.toyotaofstamford.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.toyotaofstamford.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Inventory\" (score 12); 20 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+      "detail": "clicked \"Request More Info\" (score 9), form score 16"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.toyotaofstamford.com/new/Toyota/2026-Toyota-Tacoma-23d955deac181bdb9ee3abf5b1e86b9b.htm",
+      "detail": "outcome confirmed; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\live-approved-20261211\\www-toyotaofstamford-com-20261211-181320\\form_filled.png",
+    "runs\\live-approved-20261211\\www-toyotaofstamford-com-20261211-181320\\after_submit.png"
+  ],
+  "run_dir": "runs\\live-approved-20261211\\www-toyotaofstamford-com-20261211-181320",
+  "started_at": "2026-12-11T18:13:20",
+  "seconds": 45.78
+}

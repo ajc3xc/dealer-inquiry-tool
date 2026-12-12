@@ -1,0 +1,18 @@
+<!doctype html><html><body>
+<script>
+if (sessionStorage.getItem('vehicle-clicked') === 'yes') {
+  document.write(`<h1>New 2026 Ford F-150 XLT</h1>
+  <p>VIN: 1FTEW1EP0NFA10001 Stock: F123</p>
+  <h2>Contact Us About This Vehicle</h2>
+  <form method="post" action="/lead">
+    <label>First Name <input name="firstName" required></label>
+    <label>Last Name <input name="lastName" required></label>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Phone <input type="tel" name="phone"></label>
+    <button type="submit">Send Inquiry</button>
+  </form>`);
+} else {
+  document.write('<h1>Vehicle navigation did not use the link</h1>');
+}
+</script>
+</body></html>

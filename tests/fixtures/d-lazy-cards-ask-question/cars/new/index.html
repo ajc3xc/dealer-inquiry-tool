@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Cars | Lakeside Motors</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "item": {"@type": "Car", "name": "2025 Jeep Wrangler Sport", "vehicleIdentificationNumber": "1C4HJXDG0NW100010", "url": "/cars/new/2025-jeep-wrangler-sport-1C4HJXDG0NW100010/"}},
+    {"@type": "ListItem", "position": 2, "item": {"@type": "Car", "name": "2025 Jeep Grand Cherokee Limited", "vehicleIdentificationNumber": "1C4RJKBG0N8200020", "url": "/cars/new/2025-jeep-grand-cherokee-limited-1C4RJKBG0N8200020/"}},
+    {"@type": "ListItem", "position": 3, "item": {"@type": "Car", "name": "2026 Jeep Gladiator Rubicon", "vehicleIdentificationNumber": "1C6JJTEG0NL300030", "url": "/cars/new/2026-jeep-gladiator-rubicon-1C6JJTEG0NL300030/"}},
+    {"@type": "ListItem", "position": 4, "item": {"@type": "Car", "name": "2026 Jeep Compass Latitude", "vehicleIdentificationNumber": "3C4NJDBB0NT400040", "url": "/cars/new/2026-jeep-compass-latitude-3C4NJDBB0NT400040/"}}
+  ]
+}
+</script>
+<style>
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; }
+header { background: #1d3557; padding: 12px 24px; }
+header a { color: #fff; margin-right: 18px; text-decoration: none; }
+main { padding: 24px; }
+#inventory { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.vehicle-card { border: 1px solid #ccc; padding: 12px 16px; cursor: pointer; }
+.vehicle-card h3 { margin: 0 0 8px; font-size: 18px; }
+.vehicle-card .view { color: #1d3557; font-weight: bold; }
+button { padding: 8px 16px; }
+</style>
+</head>
+<body>
+<header>
+<nav>
+<a href="/">Home</a>
+<a href="/cars/new/">New Cars</a>
+<a href="/cars/used/">Used Cars</a>
+<a href="/finance/">Finance</a>
+</nav>
+</header>
+<main>
+<h1>New Cars</h1>
+<div id="inventory">
+<div class="vehicle-card" data-href="/cars/new/2025-jeep-wrangler-sport-1C4HJXDG0NW100010/"><h3>2025 Jeep Wrangler Sport</h3><span class="view">View Details</span></div>
+<div class="vehicle-card" data-href="/cars/new/2025-jeep-grand-cherokee-limited-1C4RJKBG0N8200020/"><h3>2025 Jeep Grand Cherokee Limited</h3><span class="view">View Details</span></div>
+<div class="vehicle-card" data-href="/cars/new/2026-jeep-gladiator-rubicon-1C6JJTEG0NL300030/"><h3>2026 Jeep Gladiator Rubicon</h3><span class="view">View Details</span></div>
+<div class="vehicle-card" data-href="/cars/new/2026-jeep-compass-latitude-3C4NJDBB0NT400040/"><h3>2026 Jeep Compass Latitude</h3><span class="view">View Details</span></div>
+</div>
+<button id="load-more">Load More Vehicles</button>
+</main>
+<script>
+(function () {
+  var queue = [
+    {title: '2025 Jeep Cherokee Altitude', href: '/cars/new/2025-jeep-cherokee-altitude-1C4PJMDX0NW500050/'},
+    {title: '2026 Jeep Wagoneer Series II', href: '/cars/new/2026-jeep-wagoneer-series-ii-1C4SJVBT0NS600060/'},
+    {title: '2025 Ram 1500 Big Horn', href: '/cars/new/2025-ram-1500-big-horn-1C6RRFFG0NN700070/'},
+    {title: '2026 Ram 2500 Laramie', href: '/cars/new/2026-ram-2500-laramie-3C6UR5FL0NG800080/'},
+    {title: '2026 Dodge Durango GT', href: '/cars/new/2026-dodge-durango-gt-1C4RDJDG0NC900090/'},
+    {title: '2025 Chrysler Pacifica Touring', href: '/cars/new/2025-chrysler-pacifica-touring-2C4RC1BG0NR100100/'},
+    {title: '2026 Alfa Romeo Stelvio Ti', href: '/cars/new/2026-alfa-romeo-stelvio-ti-ZASPAKBN0N7A11011/'},
+    {title: '2026 Fiat 500X Trekking', href: '/cars/new/2026-fiat-500x-trekking-ZFBNFYB10NP120120/'}
+  ];
+  var next = 0;
+  var inventory = document.getElementById('inventory');
+  var button = document.getElementById('load-more');
+
+  function buildCard(item) {
+    var card = document.createElement('div');
+    card.className = 'vehicle-card';
+    card.setAttribute('data-href', item.href);
+    var title = document.createElement('h3');
+    title.textContent = item.title;
+    var view = document.createElement('span');
+    view.className = 'view';
+    view.textContent = 'View Details';
+    card.appendChild(title);
+    card.appendChild(view);
+    return card;
+  }
+
+  button.addEventListener('click', function () {
+    var batch = queue.slice(next, next + 4);
+    batch.forEach(function (item) { inventory.appendChild(buildCard(item)); });
+    next += batch.length;
+    if (next >= queue.length) { button.style.display = 'none'; }
+  });
+
+  inventory.addEventListener('click', function (e) {
+    var card = e.target.closest('.vehicle-card');
+    if (card) { location.href = card.dataset.href; }
+  });
+})();
+</script>
+</body>
+</html>

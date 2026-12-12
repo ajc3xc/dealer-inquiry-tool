@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Vehicles</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; color: #222; }
+  nav { display: flex; align-items: center; gap: 20px; background: #3a4a5c; padding: 12px 24px; }
+  nav a { color: #fff; text-decoration: none; }
+  .dropdown { position: relative; }
+  .dropdown-toggle { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; padding: 0; }
+  .submenu { position: absolute; top: 100%; left: 0; min-width: 160px; background: #fff; border: 1px solid #ccc; padding: 8px; z-index: 10; }
+  .submenu a { display: block; color: #222; padding: 6px 4px; }
+  main { padding: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  article.vehicle { border: 1px solid #ccd; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  a.title { font-weight: bold; color: #222; text-decoration: none; }
+  a.btn { display: inline-block; align-self: flex-start; background: #1d3557; color: #fff; padding: 8px 12px; border-radius: 4px; text-decoration: none; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="dropdown">
+    <button class="dropdown-toggle" type="button">Inventory</button>
+    <div class="submenu" style="display:none">
+      <a href="/inventory/used/">Shop Used</a>
+      <a href="/inventory/new/">Shop New</a>
+    </div>
+  </div>
+  <a href="/finance/">Finance</a>
+  <a href="/contact/">Contact</a>
+</nav>
+<main>
+  <h1>New Vehicles</h1>
+  <div class="grid">
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-silverado-1500-lt-3GCUYDED0NG100010/">2026 Chevrolet Silverado 1500 LT</a><a class="btn" href="/vehicle/2026-chevrolet-silverado-1500-lt-3GCUYDED0NG100010/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-silverado-2500hd-high-country-1GC4YTEY0NF200020/">2026 Chevrolet Silverado 2500HD High Country</a><a class="btn" href="/vehicle/2026-chevrolet-silverado-2500hd-high-country-1GC4YTEY0NF200020/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-equinox-lt-3GNAXUEG0NL300030/">2026 Chevrolet Equinox LT</a><a class="btn" href="/vehicle/2026-chevrolet-equinox-lt-3GNAXUEG0NL300030/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2025-chevrolet-traverse-rs-1GNEVHKW0SJ400040/">2025 Chevrolet Traverse RS</a><a class="btn" href="/vehicle/2025-chevrolet-traverse-rs-1GNEVHKW0SJ400040/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-trax-lt-KL77LKEP0NB500050/">2026 Chevrolet Trax LT</a><a class="btn" href="/vehicle/2026-chevrolet-trax-lt-KL77LKEP0NB500050/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-colorado-z71-1GCPTEEK0NZ600060/">2026 Chevrolet Colorado Z71</a><a class="btn" href="/vehicle/2026-chevrolet-colorado-z71-1GCPTEEK0NZ600060/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-tahoe-premier-1GNSKFED0NR700070/">2026 Chevrolet Tahoe Premier</a><a class="btn" href="/vehicle/2026-chevrolet-tahoe-premier-1GNSKFED0NR700070/">View Details</a></article>
+    <article class="vehicle"><a class="title" href="/vehicle/2026-chevrolet-blazer-ev-rs-3GNKBKRS0NS800080/">2026 Chevrolet Blazer EV RS</a><a class="btn" href="/vehicle/2026-chevrolet-blazer-ev-rs-3GNKBKRS0NS800080/">View Details</a></article>
+  </div>
+  <p><a href="/inventory/new/?page=2">Next</a></p>
+</main>
+<script>
+  document.querySelector('.dropdown-toggle').addEventListener('mouseover', function () {
+    document.querySelector('.submenu').style.display = 'block';
+  });
+</script>
+</body>
+</html>

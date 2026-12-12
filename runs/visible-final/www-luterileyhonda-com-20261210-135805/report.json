@@ -1,0 +1,77 @@
+{
+  "homepage": "https://www.luterileyhonda.com/",
+  "dry_run": true,
+  "outcome": "dry_run_ready",
+  "inventory_url": "https://www.luterileyhonda.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.luterileyhonda.com/new/Honda/2027-Honda-HR-V-440fd553ac182f099195f5309fa57b00.htm",
+  "form_location": "dialog",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.luterileyhonda.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.luterileyhonda.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Vehicles\" (score 12); 24 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.luterileyhonda.com/new/Honda/2027-Honda-HR-V-440fd553ac182f099195f5309fa57b00.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.luterileyhonda.com/new/Honda/2027-Honda-HR-V-440fd553ac182f099195f5309fa57b00.htm",
+      "detail": "clicked \"GET TODAY'S PRICE\" (score 10), form score 15"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 290 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Home Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\visible-final\\www-luterileyhonda-com-20261210-135805\\form_filled.png"
+  ],
+  "run_dir": "runs\\visible-final\\www-luterileyhonda-com-20261210-135805",
+  "started_at": "2026-12-10T13:58:05",
+  "seconds": 32.45
+}

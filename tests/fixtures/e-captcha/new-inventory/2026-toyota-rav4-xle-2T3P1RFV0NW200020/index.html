@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Toyota RAV4 XLE | Lakeside Motors</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; color: #222; }
+nav { background: #1d3557; padding: 12px 20px; }
+nav a { color: #fff; margin-right: 18px; text-decoration: none; }
+main { padding: 20px; max-width: 560px; }
+form label { display: block; margin-top: 10px; }
+form input, form textarea { display: block; width: 100%; box-sizing: border-box; padding: 6px; margin-top: 4px; }
+form iframe { display: block; margin-top: 12px; border: 0; }
+button { margin-top: 14px; padding: 8px 16px; }
+</style>
+</head>
+<body>
+<nav>
+<a href="/">Home</a>
+<a href="/new-inventory/">New Inventory</a>
+<a href="/used-inventory/">Used Inventory</a>
+</nav>
+<main>
+<h1>2026 Toyota RAV4 XLE</h1>
+<p>VIN: 2T3P1RFV0NW200020</p>
+<p>Stock #: STK2002</p>
+<p>Price: $36995</p>
+
+<form id="inquiry">
+<label for="full_name">Full Name</label>
+<input id="full_name" name="full_name" required>
+<label for="email">Email</label>
+<input id="email" type="email" name="email" required>
+<label for="phone">Phone</label>
+<input id="phone" type="tel" name="phone">
+<label for="message">Message</label>
+<textarea id="message" name="message"></textarea>
+<iframe src="/recaptcha-challenge/" width="304" height="78" title="reCAPTCHA"></iframe>
+<button type="submit">Submit</button>
+</form>
+</main>
+<script>
+document.getElementById('inquiry').addEventListener('submit', function (event) {
+  event.preventDefault();
+});
+</script>
+</body>
+</html>

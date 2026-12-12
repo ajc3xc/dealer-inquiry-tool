@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; color: #222; }
+  nav { display: flex; align-items: center; gap: 20px; background: #3a4a5c; padding: 12px 24px; }
+  nav a { color: #fff; text-decoration: none; }
+  .dropdown { position: relative; }
+  .dropdown-toggle { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; padding: 0; }
+  .submenu { position: absolute; top: 100%; left: 0; min-width: 160px; background: #fff; border: 1px solid #ccc; padding: 8px; z-index: 10; }
+  .submenu a { display: block; color: #222; padding: 6px 4px; }
+  main { padding: 24px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="dropdown">
+    <button class="dropdown-toggle" type="button">Inventory</button>
+    <div class="submenu" style="display:none">
+      <a href="/inventory/used/">Shop Used</a>
+      <a href="/inventory/new/">Shop New</a>
+    </div>
+  </div>
+  <a href="/finance/">Finance</a>
+  <a href="/contact/">Contact</a>
+</nav>
+<main>
+  <h1>Contact</h1>
+  <p>Call us or stop by the showroom during business hours and a member of our team will help you.</p>
+</main>
+<script>
+  document.querySelector('.dropdown-toggle').addEventListener('mouseover', function () {
+    document.querySelector('.submenu').style.display = 'block';
+  });
+</script>
+</body>
+</html>

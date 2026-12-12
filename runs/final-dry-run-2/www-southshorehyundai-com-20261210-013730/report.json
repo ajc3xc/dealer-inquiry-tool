@@ -1,0 +1,39 @@
+{
+  "homepage": "https://www.southshorehyundai.com/",
+  "dry_run": true,
+  "outcome": "no_vehicle_detail_page",
+  "inventory_url": "https://www.southshorehyundai.com/searchnew.aspx",
+  "vehicle_url": "",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.southshorehyundai.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.southshorehyundai.com/searchnew.aspx",
+      "detail": "nav link \"New Vehicles\" (score 12); 24 vehicle links, 12 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": false,
+      "url": "https://www.southshorehyundai.com/2022-hyundai-sonata-specs-and-features.html",
+      "detail": "https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A35TU503721: https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A35TU503721: no VIN, stock number or year heading; https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902: https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902: no VIN, stock number or year heading; https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A30TU504016: https://www.southshorehyundai.com/new-Valley+Stream-2026-Hy"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\final-dry-run-2\\www-southshorehyundai-com-20261210-013730\\no_vehicle.png"
+  ],
+  "run_dir": "runs\\final-dry-run-2\\www-southshorehyundai-com-20261210-013730",
+  "started_at": "2026-12-10T01:37:30",
+  "seconds": 64.78
+}

@@ -1,0 +1,33 @@
+{
+  "homepage": "https://www.mcgrathcityhonda.com/",
+  "dry_run": true,
+  "outcome": "blocked_bot_protection",
+  "inventory_url": "",
+  "vehicle_url": "",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.mcgrathcityhonda.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 25 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\expanded-visible-20261211\\www-mcgrathcityhonda-com-20261211-182641\\blocked.png"
+  ],
+  "run_dir": "runs\\expanded-visible-20261211\\www-mcgrathcityhonda-com-20261211-182641",
+  "started_at": "2026-12-11T18:26:41",
+  "seconds": 16.39
+}

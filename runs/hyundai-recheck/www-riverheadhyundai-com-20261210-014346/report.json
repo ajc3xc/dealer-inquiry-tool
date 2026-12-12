@@ -1,0 +1,39 @@
+{
+  "homepage": "https://www.riverheadhyundai.com/",
+  "dry_run": true,
+  "outcome": "no_vehicle_detail_page",
+  "inventory_url": "https://www.riverheadhyundai.com/searchnew.aspx?intransit=1",
+  "vehicle_url": "",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.riverheadhyundai.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.riverheadhyundai.com/searchnew.aspx?intransit=1",
+      "detail": "nav link \"New Vehicles\" (score 12); 2 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": false,
+      "url": "https://www.riverheadhyundai.com/2024-model-sell-down.html",
+      "detail": "https://www.riverheadhyundai.com/2024-model-sell-down.html: https://www.riverheadhyundai.com/2024-model-sell-down.html: no VIN, stock number or year heading; https://www.riverheadhyundai.com/2025-model-sell-down.html: https://www.riverheadhyundai.com/2025-model-sell-down.html: no VIN, stock number or year heading; sitemap https://www.riverheadhyundai.com/2024-model-sell-down.html: https://www.riverheadhyundai.com/2024-model-sell-down.html: no VIN, stock number or year heading"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\hyundai-recheck\\www-riverheadhyundai-com-20261210-014346\\no_vehicle.png"
+  ],
+  "run_dir": "runs\\hyundai-recheck\\www-riverheadhyundai-com-20261210-014346",
+  "started_at": "2026-12-10T01:43:46",
+  "seconds": 41.2
+}

@@ -1,0 +1,45 @@
+{
+  "homepage": "https://www.chicagotoyota.com/",
+  "dry_run": false,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.chicagotoyota.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"Shop New Vehicles\" (score 12); 29 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+      "detail": "link score 7"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+      "detail": "no inquiry trigger on the page"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\live-approved-20261211\\www-chicagotoyota-com-20261211-182415\\no_form.png"
+  ],
+  "run_dir": "runs\\live-approved-20261211\\www-chicagotoyota-com-20261211-182415",
+  "started_at": "2026-12-11T18:24:15",
+  "seconds": 46.2
+}

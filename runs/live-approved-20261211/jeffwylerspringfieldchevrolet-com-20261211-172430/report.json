@@ -1,0 +1,78 @@
+{
+  "homepage": "https://jeffwylerspringfieldchevrolet.com/",
+  "dry_run": false,
+  "outcome": "likely_submitted",
+  "inventory_url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+  "vehicle_url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+  "form_location": "dialog",
+  "submit_text": "Submit",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new-inventory/chevrolet-under-30k.htm",
+      "detail": "nav link \"New Vehicles Under $30K\" (score 12); 27 vehicle links, 2 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+      "detail": "clicked \"Confirm Availability\" (score 9), form score 15"
+    },
+    {
+      "name": "submit",
+      "ok": false,
+      "url": "https://www.jeffwylerspringfieldchevrolet.com/new/Chevrolet/2026-Chevrolet-Trax-b6794342ac184ff978a9883d5d4b3587.htm",
+      "detail": "outcome likely_submitted; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone/Text",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\live-approved-20261211\\jeffwylerspringfieldchevrolet-com-20261211-172430\\form_filled.png",
+    "runs\\live-approved-20261211\\jeffwylerspringfieldchevrolet-com-20261211-172430\\after_submit.png"
+  ],
+  "run_dir": "runs\\live-approved-20261211\\jeffwylerspringfieldchevrolet-com-20261211-172430",
+  "started_at": "2026-12-11T17:24:30",
+  "seconds": 57.56
+}
