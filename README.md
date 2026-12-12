@@ -51,6 +51,21 @@ Run a list of homepages (one per line, `#` for comments) and write a summary:
 pixi run python -m dealer_inquiry --batch urls.txt --out runs
 ```
 
+Put one homepage URL per line in the input file; blank lines and lines starting with `#` are
+ignored. The batch runs the sites one by one in a single command, without asking for manual
+steps between them. The repository includes [the ten homepages used in the tested sample](examples/tested-homepages.txt).
+To recheck navigation and fill the forms without submitting inquiries, run:
+
+```powershell
+pixi run python -m dealer_inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run
+```
+
+For a live batch, use your approved URL list and omit `--dry-run`. The tool makes one
+submission attempt per homepage; each attempt can create a real lead and prompt dealership
+follow-up. A batch writes `summary.csv`, `summary.json`, and a report with screenshots for
+each homepage under the chosen `--out` folder. The command exits 0 only if every site reaches
+the goal for that mode (`confirmed` for live runs; `dry_run_ready` or `confirmed` for dry runs).
+
 Show the browser window while checking navigation without submitting:
 
 ```powershell
@@ -153,18 +168,18 @@ Documentation claims the code did not support were corrected at the same time.
 
 **Expanded visible campaign: 7 confirmations across a 10-homepage sample.** The challenge posting does not name specific sites, so this is a self-selected sample. Nine sites ran in live mode; one additional site was safely stopped by the consent guard during a headed dry run. The first South Shore validation error was an earlier attempt at the same site and is not counted in the sample. Every successful run includes `form_filled.png`, `after_submit.png`, and its `report.json`. See the [evidence index](runs/evidence-index-20261211.md).
 
-| Homepage | Outcome | Notes |
+| Tested homepage | Outcome | Notes |
 |---|---|---|
-| South Shore Hyundai | `confirmed` | Visible thank-you message; a prior separate run on this site returned `validation_error`. |
-| Toyota of Stamford | `confirmed` | Visible “We have received your information” message. |
-| Lute Riley Honda | `confirmed` | Visible confirmation message. |
-| Eastside Subaru | `confirmed` | Visible confirmation message. |
-| Hyundai of 110 | `confirmed` | Visible thank-you message. |
-| Shop Empire Hyundai of New Rochelle | `confirmed` | Visible confirmation message; optional SMS box stayed unchecked. |
-| Ed Napleton Honda | `confirmed` | Visible “We have received your information” message. |
-| Jeff Wyler Springfield Chevrolet | `likely_submitted` | POST returned 200 and form closed, but no confirmation text; not counted. |
-| Chicago Northside Toyota | `no_inquiry_form` | Reached a vehicle page but no inquiry trigger in the live run; no lead sent. |
-| Toyota on Western | `consent_required` | Headed dry run found a required, prechecked marketing SMS opt-in. The tool cleared it and stopped before Submit. |
+| [South Shore Hyundai](https://www.southshorehyundai.com/) | `confirmed` | Visible thank-you message; a prior separate run on this site returned `validation_error`. |
+| [Toyota of Stamford](https://www.toyotaofstamford.com/) | `confirmed` | Visible “We have received your information” message. |
+| [Lute Riley Honda](https://www.luterileyhonda.com/) | `confirmed` | Visible confirmation message. |
+| [Eastside Subaru](https://www.eastsidesubaru.com/) | `confirmed` | Visible confirmation message. |
+| [Hyundai of 110](https://www.hyundaiof110.com/) | `confirmed` | Visible thank-you message. |
+| [Shop Empire Hyundai of New Rochelle](https://www.shopempirehyundaiofnewrochelle.com/) | `confirmed` | Visible confirmation message; optional SMS box stayed unchecked. |
+| [Ed Napleton Honda](https://www.ednapletonhonda.com/) | `confirmed` | Visible “We have received your information” message. |
+| [Jeff Wyler Springfield Chevrolet](https://jeffwylerspringfieldchevrolet.com/) | `likely_submitted` | POST returned 200 and form closed, but no confirmation text; not counted. |
+| [Chicago Northside Toyota](https://www.chicagotoyota.com/) | `no_inquiry_form` | Reached a vehicle page but no inquiry trigger in the live run; no lead sent. |
+| [Toyota on Western](https://www.toyotaonwestern.com/) | `consent_required` | Headed dry run found a required, prechecked marketing SMS opt-in. The tool cleared it and stopped before Submit. |
 
 The Toyota on Western run exposed two consent-handling gaps: the site had a
 preselected marketing checkbox, and its control was marked required. The tool
