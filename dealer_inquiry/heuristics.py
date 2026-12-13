@@ -258,6 +258,7 @@ TRIGGER_RULES = (
     (re.compile(r"contact", re.I), 4),
     (re.compile(r"test drive", re.I), 3),
 )
+TEXT_WIDGET_TRIGGER_RE = re.compile(r"^text$", re.I)
 TRIGGER_NEG_RE = re.compile(
     r"\b(?:buy|lease|finance|financing|apply|trade|service|parts|sign in|log in|login|cart|share|"
     r"print|save|compare|favorite|chat|call|text|directions|map|credit|warranty|facebook|twitter|"
@@ -284,6 +285,11 @@ def rank_triggers(triggers: Sequence[dict], base_url: str, rules=TRIGGER_RULES, 
             continue
         href = t.get("href", "") or ""
         text = t.get("text", "")
+        # Some dealer VDPs expose a floating SMS/contact widget as a button
+        # named only "Text". Open it only as a candidate; the later form
+        # checks still require a lead-shaped form and a suitable submit control.
+        # Direct `sms:` links remain excluded by the same-site check below.
+        text_widget = t.get("tag") == "button" and bool(TEXT_WIDGET_TRIGGER_RE.fullmatch(text.strip()))
         # A same-site anchor that explicitly opens a form is a navigation
         # control, even when an unrelated widget input (for example a chat
         # box) shares one of its broad iframe ancestors. Keep blocking buttons
@@ -308,9 +314,9 @@ def rank_triggers(triggers: Sequence[dict], base_url: str, rules=TRIGGER_RULES, 
             continue
         if href and (SKIP_HREF_RE.match(href) or not same_site(href, base_url)):
             continue
-        if TRIGGER_NEG_RE.search(text):
+        if TRIGGER_NEG_RE.search(text) and not text_widget:
             continue
-        score = max((w for rx, w in rules if rx.search(text)), default=0)
+        score = 6 if text_widget else max((w for rx, w in rules if rx.search(text)), default=0)
         if form_link:
             # Prefer an explicit form route over a generic price CTA that may
             # lead to a shopping or payment flow instead.
@@ -367,6 +373,12 @@ TERMS_ACCEPTANCE_HINT = re.compile(
 SUBMISSION_TERMS_HINT = re.compile(
     r"\bby (?:submitting|clicking (?:submit|send)|sending)\b.{0,240}"
     r"\b(?:agree|accept|consent(?:ing)?)\b.{0,160}\bterms of (?:use|service)\b",
+    re.I | re.S,
+)
+SUBMISSION_MARKETING_HINT = re.compile(
+    r"\bby (?:clicking|pressing) (?:the )?(?:submit|send)\b.{0,260}"
+    r"\bconsent\b.{0,700}\b(?:marketing|promotional)\b.{0,240}"
+    r"\b(?:calls?|texts?|sms|messages?|email)\b",
     re.I | re.S,
 )
 
@@ -492,6 +504,11 @@ def submission_accepts_terms(text: str) -> bool:
     return bool(SUBMISSION_TERMS_HINT.search(text or ""))
 
 
+def submission_accepts_marketing(text: str) -> bool:
+    """True when clicking Submit explicitly grants ongoing marketing contact consent."""
+    return bool(SUBMISSION_MARKETING_HINT.search(text or ""))
+
+
 def should_check(required: bool, label_hint: str) -> bool:
     """Tick required or plain contact consent, but never marketing opt-ins or Terms acceptance."""
     hint = label_hint or ""
@@ -501,7 +518,7 @@ def should_check(required: bool, label_hint: str) -> bool:
 
 
 def score_form(scan: dict) -> int:
-    """Score a form or container. Forms need a visible email field; login, search and newsletter forms are rejected."""
+    """Score a lead form with email or phone-and-message fields; reject login, search and newsletter forms."""
     fields = scan.get("fields", [])
     if any((f.get("type") or "") == "password" for f in fields):
         return -100
@@ -509,7 +526,10 @@ def score_form(scan: dict) -> int:
     if any((f.get("type") or "") == "search" or (f.get("name") or "") in ("q", "search") for f in visible):
         return -100
     kinds = [field_kind(f) for f in visible]
-    if "email" not in kinds:
+    # Vehicle pages sometimes use phone-only embedded messaging forms. A
+    # phone and message together are sufficient, while phone-only and
+    # email-only boxes still look like opt-in widgets rather than inquiries.
+    if "email" not in kinds and not {"phone", "message"}.issubset(kinds):
         return -1
     text = scan.get("text", "") or ""
     score = 5

@@ -165,6 +165,14 @@ def click_trigger(frame: Frame, idx: int, text: str, timeout_ms: int = 4000) -> 
                     continue
             except Exception:
                 continue
+            if role == "button" and h.TEXT_WIDGET_TRIGGER_RE.fullmatch(text.strip()):
+                # Floating SMS launchers often animate continuously, so
+                # Playwright's scroll/stability checks can time out even
+                # though the fixed button is visible. Force-click only this
+                # exact non-submit widget launcher; the resulting form still
+                # has to pass best_form's inquiry checks.
+                candidate.click(timeout=timeout_ms, force=True)
+                return
             candidate.scroll_into_view_if_needed(timeout=timeout_ms)
             try:
                 candidate.click(timeout=timeout_ms)
@@ -692,6 +700,8 @@ def submission_guard_reason(scope: Scope, report: Report) -> Optional[str]:
     blocker = submission_consent_blocker(report)
     if blocker is not None:
         return f"required marketing opt-in or Terms acceptance left unchecked: {blocker['label']}"
+    if h.submission_accepts_marketing(scope.scan.get("text", "")):
+        return "submitting this inquiry explicitly consents to recurring marketing communications"
     if h.submission_accepts_terms(scope.scan.get("text", "")):
         return "submitting this inquiry explicitly accepts Terms of Use"
     return None

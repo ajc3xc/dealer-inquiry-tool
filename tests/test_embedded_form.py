@@ -101,6 +101,51 @@ def test_search_inputs_do_not_hide_an_inquiry_trigger():
         browser.close()
 
 
+def test_text_widget_opens_phone_message_form_and_dry_run_never_submits(tmp_path):
+    homepage = "https://dealer.example/vehicle"
+    html = """<html><head><style>
+      @keyframes wobble { from { transform: translateY(0); } to { transform: translateY(4px); } }
+      #text-widget { animation: wobble .12s infinite alternate; }
+    </style></head><body>
+      <button id="text-widget">Text</button>
+      <script>
+        document.querySelector('#text-widget').addEventListener('click', () => {
+          const modal = document.createElement('div');
+          modal.setAttribute('role', 'dialog');
+          modal.innerHTML = `<h2>Text Us</h2><p>Get information on a vehicle.</p>
+            <form id="message-form">
+              <label>Name<input name="name" placeholder="Name"></label>
+              <label>Mobile Phone Number<input name="phoneNumber" type="tel" placeholder="Mobile Phone Number"></label>
+              <label>Message<textarea name="message" placeholder="Message"></textarea></label>
+              <p>By clicking Submit, you consent to receiving communications via text message, including recurring automated marketing calls and texts.</p>
+              <button type="submit">Submit message</button>
+            </form>`;
+          modal.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault(); window.submitted = true;
+          });
+          document.body.appendChild(modal);
+        });
+      </script>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content(html)
+        report = Report(homepage=homepage, dry_run=True)
+        settings = Settings(out_dir=tmp_path, dry_run=True)
+        scope = open_inquiry_form(page, homepage, settings, Budget(10), report)
+        assert scope is not None
+        fill_form(scope, Contact(), report)
+        assert scope.frame.locator("input[name=name]").input_value() == "Test Lead"
+        assert scope.frame.locator("input[name=phoneNumber]").input_value() == Contact().phone
+        assert scope.frame.locator("textarea[name=message]").input_value() == Contact().message
+        assert submission_guard_reason(scope, report) == (
+            "submitting this inquiry explicitly consents to recurring marketing communications"
+        )
+        assert not page.evaluate("Boolean(window.submitted)")
+        browser.close()
+
+
 @pytest.mark.parametrize("required", [False, True])
 def test_prechecked_marketing_opt_in_is_cleared_and_required_one_blocks(tmp_path, required):
     required_attr = "required" if required else ""
@@ -147,6 +192,17 @@ def test_submission_guard_stops_when_submit_copy_accepts_terms():
     assert submission_guard_reason(scope, report) == "submitting this inquiry explicitly accepts Terms of Use"
 
 
+def test_submission_guard_stops_when_submit_copy_grants_marketing_consent():
+    scope = Scope(
+        frame=None,
+        scan={"scope": 0, "text": "By clicking Submit, you consent to recurring automated marketing calls and texts."},
+    )
+    report = Report(homepage="https://dealer.example/vehicle", dry_run=True)
+    assert submission_guard_reason(scope, report) == (
+        "submitting this inquiry explicitly consents to recurring marketing communications"
+    )
+
+
 def test_form_opening_anchor_survives_unrelated_nearby_widget_field():
     trigger = {
         "idx": 0,
@@ -170,6 +226,12 @@ def test_button_near_editable_fields_is_still_rejected_as_trigger():
         "near_fields": True,
     }
     assert heuristics.rank_triggers([trigger], "https://dealer.example") == []
+
+
+def test_floating_text_widget_is_opened_but_direct_sms_link_is_not():
+    button = {"idx": 0, "text": "Text", "tag": "button", "visible": True, "href": ""}
+    sms_link = {"idx": 1, "text": "Text Us", "tag": "a", "visible": True, "href": "sms:+17739064188"}
+    assert heuristics.rank_triggers([button, sms_link], "https://dealer.example/vehicle") == [(6, 0, "Text")]
 
 
 def test_explicit_form_route_ranks_ahead_of_generic_unlock_price_link():

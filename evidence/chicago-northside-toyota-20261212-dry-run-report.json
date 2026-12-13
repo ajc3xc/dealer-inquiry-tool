@@ -1,0 +1,73 @@
+{
+  "homepage": "https://www.chicagotoyota.com/",
+  "dry_run": true,
+  "outcome": "consent_required",
+  "inventory_url": "https://www.chicagotoyota.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+  "form_location": "page",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "Submission skipped because submitting this inquiry explicitly consents to recurring marketing communications.",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"Shop New Vehicles\" (score 12); 29 vehicle links, 1 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+      "detail": "link score 7"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+      "detail": "clicked \"Text\" (score 6), form score 14"
+    },
+    {
+      "name": "submit",
+      "ok": false,
+      "url": "https://www.chicagotoyota.com/new/Toyota/2026-Toyota-Tacoma-chicago-il-24978980ac1819229d5476fafdef5321.htm",
+      "detail": "skipped: submitting this inquiry explicitly consents to recurring marketing communications"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 272 non-read HTTP request(s); service workers disabled"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "full_name",
+      "label": "Name",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Mobile Phone Number",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Message",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\chicago-widget-fix-retry\\www-chicagotoyota-com-20261212-194948\\form_filled.png"
+  ],
+  "run_dir": "runs\\chicago-widget-fix-retry\\www-chicagotoyota-com-20261212-194948",
+  "started_at": "2026-12-12T19:49:48",
+  "seconds": 30.48
+}
