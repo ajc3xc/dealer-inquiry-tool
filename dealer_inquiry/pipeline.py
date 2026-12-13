@@ -59,9 +59,10 @@ class Scope:
 class Blocked(Exception):
     """The site refused automated access. The run stops there and reports why. It never tries to get past the block."""
 
-    def __init__(self, outcome: str) -> None:
+    def __init__(self, outcome: str, detail: str = "") -> None:
         super().__init__(outcome)
         self.outcome = outcome
+        self.detail = detail
 
 
 def safe_eval(page: Page, script: str, arg=None):
@@ -100,9 +101,9 @@ def load(page: Page, url: str, timeout_ms: int) -> tuple[bool, str]:
         pass
     status = response.status if response is not None else 200
     if status == 429:
-        raise Blocked("rate_limited")
+        raise Blocked("rate_limited", "HTTP 429 rate limit response")
     if _is_bot_block_page(page):
-        raise Blocked("blocked_bot_protection")
+        raise Blocked("blocked_bot_protection", _block_detail(page, status))
     return status < 400, f"HTTP {status}"
 
 
@@ -113,6 +114,21 @@ def _is_bot_block_page(page: Page) -> bool:
     except Exception:
         return False
     return bool(h.BOT_BLOCK_RE.search(head))
+
+
+def _block_detail(page: Page, status: int | None = None) -> str:
+    """Return a short, sanitized reason for a detected site access block."""
+    try:
+        title = page.title() or ""
+        visible = (safe_eval(page, js.VISIBLE_TEXT) or "")[:600]
+    except Exception:
+        title, visible = "", ""
+    text = f"{title}\n{visible}".lower()
+    suffix = f" (HTTP {status})" if status is not None and status >= 400 else ""
+    if "access denied" in text:
+        vendor = " by EdgeSuite" if "edgesuite.net" in text else ""
+        return f"Access denied{vendor}{suffix}"
+    return f"Bot-protection page detected{suffix}"
 
 
 def close_overlays(page: Page) -> None:
@@ -307,17 +323,19 @@ def click_navigation(page: Page, locator, base: str) -> tuple[bool, str]:
     except Exception as exc:
         # A click can time out after navigation has already begun.
         if statuses and statuses[-1] == 429:
-            raise Blocked("rate_limited")
+            raise Blocked("rate_limited", "HTTP 429 rate limit response")
         if _is_bot_block_page(page):
-            raise Blocked("blocked_bot_protection")
+            status = statuses[-1] if statuses else None
+            raise Blocked("blocked_bot_protection", _block_detail(page, status))
         return False, type(exc).__name__
     finally:
         page.remove_listener("response", capture_navigation)
 
     if statuses and statuses[-1] == 429:
-        raise Blocked("rate_limited")
+        raise Blocked("rate_limited", "HTTP 429 rate limit response")
     if _is_bot_block_page(page):
-        raise Blocked("blocked_bot_protection")
+        status = statuses[-1] if statuses else None
+        raise Blocked("blocked_bot_protection", _block_detail(page, status))
     if statuses and statuses[-1] >= 400:
         return False, f"HTTP {statuses[-1]}"
     if not h.same_site(page.url, base):
@@ -880,6 +898,8 @@ def run_site(homepage: str, settings: Settings) -> Report:
                 _drive(page, homepage, settings, report, budget, run_dir)
             except Blocked as blocked:
                 report.outcome = blocked.outcome
+                report.error = blocked.detail
+                report.stage("site_access_blocked", False, page.url, blocked.detail or blocked.outcome)
                 report.screenshots.append(shot(page, run_dir, "blocked"))
             except BudgetExceeded:
                 report.outcome = "timeout"

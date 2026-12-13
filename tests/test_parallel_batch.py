@@ -7,6 +7,17 @@ import pytest
 from dealer_inquiry import __main__ as cli
 
 
+def test_report_line_includes_block_reason_and_evidence_path():
+    line = cli._report_line({
+        "outcome": "blocked_bot_protection",
+        "error": "Access denied by EdgeSuite (HTTP 403)",
+        "screenshots": ["runs/dealer/blocked.png"],
+    })
+
+    assert "Access denied by EdgeSuite (HTTP 403)" in line
+    assert "evidence: runs/dealer/blocked.png" in line
+
+
 def test_parallel_dry_run_batch_preserves_input_order_in_summary(tmp_path, monkeypatch, capsys):
     urls = ["https://dealer-one.example/", "https://dealer-two.example/"]
     url_file = tmp_path / "urls.txt"

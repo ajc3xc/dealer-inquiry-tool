@@ -79,13 +79,20 @@ def test_dialog_opener_uses_keyboard_when_pointer_target_is_covered():
 
 
 @pytest.mark.parametrize(
-    ("status", "body", "expected"),
+    ("status", "body", "expected", "expected_detail"),
     [
-        (429, "Too many requests", "rate_limited"),
-        (403, "Access Denied. Reference #123", "blocked_bot_protection"),
+        (429, "Too many requests", "rate_limited", "HTTP 429 rate limit response"),
+        (
+            403,
+            "Access Denied. Reference #123. See errors.edgesuite.net",
+            "blocked_bot_protection",
+            "Access denied by EdgeSuite (HTTP 403)",
+        ),
     ],
 )
-def test_clicked_navigation_reports_block_without_fallback(tmp_path, status, body, expected):
+def test_clicked_navigation_reports_block_without_fallback(
+    tmp_path, status, body, expected, expected_detail
+):
     with FixtureSite("i-click-path") as site, sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         try:
@@ -102,6 +109,7 @@ def test_clicked_navigation_reports_block_without_fallback(tmp_path, status, bod
                 find_new_inventory(page, site.url, Settings(out_dir=tmp_path),
                                    Budget(60), Report(homepage=site.url))
             assert error.value.outcome == expected
+            assert error.value.detail == expected_detail
             assert len(requests) == 1  # Do not retry a refusal via a direct URL.
         finally:
             browser.close()

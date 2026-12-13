@@ -168,7 +168,10 @@ that runs past the budget plus 90 seconds has its browser stopped and reports `t
 - `no_submit_button`: the form had no submit control the tool would click, so nothing was sent.
 - `consent_required`: the form requires marketing/telemarketing opt-in or accepting Terms of Use. The tool leaves that control unchecked and does not click Submit.
 - `dry_run_ready`: the form was filled without an intended submit click (`--dry-run` only); see the dry-run network guard limitations above.
-- `blocked_bot_protection`, `rate_limited`: the site showed a bot-protection page or returned HTTP 429. The run stops there. The tool does not try to get past the block.
+- `blocked_bot_protection`, `rate_limited`: the site or its CDN denied automated access,
+  or returned HTTP 429. The run stops there; the report records a sanitized reason, and the
+  CLI prints the saved `blocked.png` evidence path. The tool does not retry or try to get past
+  the block.
 - `no_new_inventory_page`, `no_vehicle_detail_page`, `no_inquiry_form`, `load_failed`, `timeout`, `error`: the flow stopped earlier. `report.json` has each stage with its detail.
 
 ## Test contact details

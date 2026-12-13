@@ -107,6 +107,9 @@ def _report_line(report: dict) -> str:
         line += f" | vehicle: {report['vehicle_url']}"
     if report.get("error"):
         line += f" | error: {report['error']}"
+    evidence = next((path for path in report.get("screenshots", []) if path), "")
+    if evidence:
+        line += f" | evidence: {evidence}"
     return line
 
 
