@@ -23,7 +23,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from .models import Settings
+from .models import Contact, Settings
 from .pipeline import run_site
 
 PASSING_OUTCOMES = {"confirmed"}
@@ -71,6 +71,17 @@ def run_isolated(url: str, args: argparse.Namespace) -> dict:
     cmd = [sys.executable, "-m", "dealer_inquiry", url, "--single-json",
            "--out", str(args.out), "--budget", str(args.budget),
            "--confirm-seconds", str(args.confirm_seconds)]
+    for option, value in (
+        ("--name", args.name),
+        ("--email", args.email),
+        ("--phone", args.phone),
+        ("--address", args.address),
+        ("--city", args.city),
+        ("--state", args.state),
+        ("--zip-code", args.zip_code),
+        ("--message", args.message),
+    ):
+        cmd.extend([option, value])
     if args.dry_run:
         cmd.append("--dry-run")
     if args.headed:
@@ -127,8 +138,37 @@ def build_parser() -> argparse.ArgumentParser:
                         help="parallel headless dry-run batch sites (1-4; default 1)")
     parser.add_argument("--budget", type=int, default=240, help="seconds allowed per dealership (default 240)")
     parser.add_argument("--confirm-seconds", type=int, default=15, help="seconds to wait for a confirmation (default 15)")
+    defaults = Contact()
+    parser.add_argument("--name", default=defaults.full_name, help="lead name (default: Test Lead)")
+    parser.add_argument("--email", default=defaults.email, help="lead email (default: test.lead@example.com)")
+    parser.add_argument("--phone", default=defaults.phone, help="lead phone (default: test number)")
+    parser.add_argument("--address", default=defaults.address, help="lead street address")
+    parser.add_argument("--city", default=defaults.city, help="lead city")
+    parser.add_argument("--state", default=defaults.state, help="lead state or province")
+    parser.add_argument("--zip-code", dest="zip_code", default=defaults.zip_code, help="lead postal code")
+    parser.add_argument("--message", default=defaults.message, help="inquiry message")
     parser.add_argument("--single-json", action="store_true", help=argparse.SUPPRESS)
     return parser
+
+
+def _contact_from_args(args: argparse.Namespace) -> Contact:
+    name = " ".join(args.name.split())
+    if not name:
+        raise ValueError("--name must not be empty")
+    name_parts = name.rsplit(" ", maxsplit=1)
+    first_name = name_parts[0]
+    last_name = name_parts[1] if len(name_parts) == 2 else ""
+    return Contact(
+        first_name=first_name,
+        last_name=last_name,
+        email=args.email,
+        phone=args.phone,
+        address=args.address,
+        city=args.city,
+        state=args.state,
+        zip_code=args.zip_code,
+        message=args.message,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,6 +176,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.url and not args.batch:
         parser.error("give a homepage URL, or --batch FILE")
+    try:
+        contact = _contact_from_args(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     if not 1 <= args.workers <= 4:
         parser.error("--workers must be between 1 and 4")
     if args.workers > 1:
@@ -154,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
             headless=not args.headed,
             budget_seconds=args.budget,
             confirm_seconds=args.confirm_seconds,
+            contact=contact,
         )
         report = run_site(normalize(args.url), settings)
         print(REPORT_PREFIX + json.dumps(report.to_dict()), flush=True)

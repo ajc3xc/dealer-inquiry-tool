@@ -18,6 +18,73 @@ def test_report_line_includes_block_reason_and_evidence_path():
     assert "evidence: runs/dealer/blocked.png" in line
 
 
+def test_contact_cli_options_reach_site_runner(monkeypatch, capsys):
+    captured = {}
+
+    class FakeReport:
+        def to_dict(self):
+            return {"outcome": "dry_run_ready"}
+
+    def fake_run_site(url, settings):
+        captured["url"] = url
+        captured["contact"] = settings.contact
+        return FakeReport()
+
+    monkeypatch.setattr(cli, "run_site", fake_run_site)
+    result = cli.main([
+        "https://dealer.example/", "--single-json", "--dry-run",
+        "--name", "Jane Q Public", "--email", "jane@example.test",
+        "--phone", "312-555-0101", "--address", "1 Main St",
+        "--city", "Chicago", "--state", "IL", "--zip-code", "60601",
+        "--message", "Please contact me.",
+    ])
+
+    assert result == 0
+    contact = captured["contact"]
+    assert contact.first_name == "Jane Q"
+    assert contact.last_name == "Public"
+    assert contact.full_name == "Jane Q Public"
+    assert contact.email == "jane@example.test"
+    assert contact.phone == "312-555-0101"
+    assert contact.address == "1 Main St"
+    assert contact.city == "Chicago"
+    assert contact.state == "IL"
+    assert contact.zip_code == "60601"
+    assert contact.message == "Please contact me."
+
+
+def test_run_isolated_forwards_contact_cli_options(monkeypatch):
+    captured = {}
+
+    class FakeProcess:
+        def communicate(self, timeout):
+            return f'{cli.REPORT_PREFIX}{json.dumps({"homepage": "https://dealer.example/", "outcome": "dry_run_ready"})}', ""
+
+    def fake_popen(command, **kwargs):
+        captured["command"] = command
+        return FakeProcess()
+
+    monkeypatch.setattr(cli.subprocess, "Popen", fake_popen)
+    args = cli.build_parser().parse_args([
+        "https://dealer.example/", "--dry-run", "--name", "Jane Doe",
+        "--email", "jane@example.test", "--phone", "312-555-0101",
+        "--address", "1 Main St", "--city", "Chicago", "--state", "IL",
+        "--zip-code", "60601", "--message", "Please contact me.",
+    ])
+
+    report = cli.run_isolated("https://dealer.example/", args)
+
+    assert report["outcome"] == "dry_run_ready"
+    for option, value in [
+        ("--name", "Jane Doe"), ("--email", "jane@example.test"),
+        ("--phone", "312-555-0101"), ("--address", "1 Main St"),
+        ("--city", "Chicago"), ("--state", "IL"),
+        ("--zip-code", "60601"), ("--message", "Please contact me."),
+    ]:
+        index = captured["command"].index(option)
+        assert captured["command"][index + 1] == value
+
+
 def test_parallel_dry_run_batch_preserves_input_order_in_summary(tmp_path, monkeypatch, capsys):
     urls = ["https://dealer-one.example/", "https://dealer-two.example/"]
     url_file = tmp_path / "urls.txt"

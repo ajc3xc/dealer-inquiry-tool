@@ -66,10 +66,21 @@ South Shore Hyundai was tested in the recorded sample. A live run on it previous
 created a test lead, so use `--dry-run` for your first try. Without `--headed`, the browser
 runs invisibly in headless mode.
 
+Contact fields default to reserved test values, including the name `Test Lead`. Override
+them when needed with `--name`, `--email`, `--phone`, `--address`, `--city`, `--state`,
+`--zip-code`, and `--message`. For example:
+
+```powershell
+pixi run inquiry https://www.southshorehyundai.com/ --headed --dry-run --name "Test Lead" --email test.lead@example.com --phone "(312) 555-0199"
+```
+
+Screenshots can show the values entered in the form, so use test details for evaluation and
+choose an `--out` folder where you want that evidence saved.
+
 To make a live submission to one homepage, omit `--dry-run`:
 
 ```powershell
-pixi run inquiry https://www.southshorehyundai.com/
+pixi run inquiry https://www.southshorehyundai.com/ --headed
 ```
 
 This attempts to submit one real inquiry using the test contact details. The dealership
@@ -94,6 +105,12 @@ combined with `--headed`. The CLI prints queued sites, each completed result, an
 running” message every 20 seconds for slow pages. For a visible batch, use `--headed` and
 omit `--workers`; it will run one site at a time.
 
+For the ten sample sites, headed mode reached `dry_run_ready` on 8/10 (one site had no
+inquiry form and one required marketing consent, which the tool correctly left unchecked).
+The faster headless `--workers 3` check reached 3/10 and received bot-protection blocks on
+the other seven. Use `--headed` when you want the sample site's higher-coverage path; use
+workers for a faster initial check.
+
 Put one homepage URL per line in the input file; blank lines and lines starting with `#` are
 ignored. By default, the batch runs sites one by one in a single command, without asking for
 manual steps between them. Use `--workers 2` through `--workers 4` for parallel headless
@@ -115,10 +132,11 @@ https://www.chicagotoyota.com/
 https://www.toyotaonwestern.com/
 ```
 
-To recheck navigation and fill these forms without submitting inquiries, run:
+To recheck navigation and fill these forms without submitting inquiries using the higher-
+coverage visible path, run:
 
 ```powershell
-pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-dry-run --dry-run --workers 3
+pixi run inquiry --batch examples/tested-homepages.txt --out runs/tested-homepages-headed --dry-run --headed
 ```
 
 For a live batch, use your approved URL list and omit `--dry-run`:
