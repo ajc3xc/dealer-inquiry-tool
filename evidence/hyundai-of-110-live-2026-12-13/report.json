@@ -1,0 +1,93 @@
+{
+  "homepage": "https://www.hyundaiof110.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.hyundaiof110.com/searchnew.aspx",
+  "vehicle_url": "https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG6TU302806",
+  "form_location": "dialog",
+  "submit_text": "Confirm Availability",
+  "confirmation": "Shopper Assurance Hope On Wheels Thank You! An experienced Internet Manager will contact you shortly",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.hyundaiof110.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.hyundaiof110.com/searchnew.aspx",
+      "detail": "clicked nav link \"New\" (score 8); 12 vehicle links, 14 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG6TU302806",
+      "detail": "clicked vehicle link \"\" (score 13)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG6TU302806",
+      "detail": "clicked \"Confirm Availability\" (score 9), form score 14"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.hyundaiof110.com/new-Farmingdale-2026-Hyundai-Elantra-SEL+Sport+Plus-KMHLM4DG6TU302806",
+      "detail": "outcome confirmed; POST status 200; form closed False"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "*First Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "*Last Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "*Email:",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "*Phone:",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "*Zip Code",
+      "action": "filled"
+    },
+    {
+      "kind": "select",
+      "label": "Preferred Contact:",
+      "action": "selected Email"
+    },
+    {
+      "kind": "message",
+      "label": "Comments:",
+      "action": "filled"
+    },
+    {
+      "kind": "checkbox",
+      "label": "By clicking this box, I agree to receive in-person or automated telemarketing ca",
+      "action": "checked with explicit marketing consent"
+    }
+  ],
+  "screenshots": [
+    "runs\\hyundaiof110-live-consent-default\\www-hyundaiof110-com-20261213-085616\\form_filled.png",
+    "runs\\hyundaiof110-live-consent-default\\www-hyundaiof110-com-20261213-085616\\after_submit.png"
+  ],
+  "run_dir": "runs\\hyundaiof110-live-consent-default\\www-hyundaiof110-com-20261213-085616",
+  "started_at": "2026-12-13T08:56:16",
+  "seconds": 39.45
+}

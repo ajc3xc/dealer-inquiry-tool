@@ -84,6 +84,8 @@ def run_isolated(url: str, args: argparse.Namespace) -> dict:
         cmd.extend([option, value])
     if args.dry_run:
         cmd.append("--dry-run")
+    if args.no_marketing_consent:
+        cmd.append("--no-marketing-consent")
     if args.headed:
         cmd.append("--headed")
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -132,6 +134,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("url", nargs="?", help="dealership homepage URL")
     parser.add_argument("--batch", type=Path, help="text file with one homepage URL per line")
     parser.add_argument("--dry-run", action="store_true", help="fill the form but do not submit it")
+    parser.add_argument(
+        "--no-marketing-consent",
+        action="store_true",
+        help="leave dealership marketing opt-ins unchecked (live runs assume consent by default)",
+    )
     parser.add_argument("--headed", action="store_true", help="show the browser window")
     parser.add_argument("--out", type=Path, default=Path("runs"), help="folder for reports and screenshots")
     parser.add_argument("--workers", type=int, default=1,
@@ -195,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         settings = Settings(
             out_dir=args.out,
             dry_run=args.dry_run,
+            accept_marketing_consent=not args.dry_run and not args.no_marketing_consent,
             headless=not args.headed,
             budget_seconds=args.budget,
             confirm_seconds=args.confirm_seconds,

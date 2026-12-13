@@ -9,6 +9,7 @@ from dealer_inquiry.pipeline import (
     Budget,
     BudgetExceeded,
     Scope,
+    accept_cookie_notice_if_only_choice,
     fill_form,
     open_inquiry_form,
     submission_consent_blocker,
@@ -189,7 +190,9 @@ def test_submission_guard_stops_when_submit_copy_accepts_terms():
         scan={"scope": 0, "text": "By submitting this form, you agree to the Terms of Use."},
     )
     report = Report(homepage="https://dealer.example/vehicle")
-    assert submission_guard_reason(scope, report) == "submitting this inquiry explicitly accepts Terms of Use"
+    assert submission_guard_reason(scope, report, accept_marketing_consent=True) == (
+        "submitting this inquiry explicitly accepts Terms of Use"
+    )
 
 
 def test_submission_guard_stops_when_submit_copy_grants_marketing_consent():
@@ -201,6 +204,79 @@ def test_submission_guard_stops_when_submit_copy_grants_marketing_consent():
     assert submission_guard_reason(scope, report) == (
         "submitting this inquiry explicitly consents to recurring marketing communications"
     )
+    assert submission_guard_reason(scope, report, accept_marketing_consent=True) is None
+
+
+@pytest.mark.parametrize("required", [False, True])
+def test_explicit_marketing_consent_checks_marketing_box(tmp_path, required):
+    required_attr = "required" if required else ""
+    html = f"""<html><body><form>
+      <label>First Name <input name='firstName'></label>
+      <label>Last Name <input name='lastName'></label>
+      <label>Email <input name='email' type='email'></label>
+      <label><input type='checkbox' name='marketing' {required_attr}>
+        I agree to receive marketing and promotional SMS messages</label>
+      <button type='submit'>Submit</button>
+    </form></body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content(html)
+        selectors = ["input[name=firstName]", "input[name=lastName]", "input[name=email]", "input[name=marketing]"]
+        fields = [
+            {"idx": i, "tag": "input", "type": typ, "name": name, "label": label, "placeholder": "",
+             "aria_label": "", "id": "", "required": req, "value": "", "checked": False, "visible": True}
+            for i, (typ, name, label, req) in enumerate([
+                ("text", "firstName", "First Name", False),
+                ("text", "lastName", "Last Name", False),
+                ("email", "email", "Email", False),
+                ("checkbox", "marketing", "I agree to receive marketing and promotional SMS messages", required),
+            ])
+        ]
+        for i, selector in enumerate(selectors):
+            page.locator(selector).evaluate("(el, index) => el.setAttribute('data-di-field', String(index))", i)
+        scope = Scope(frame=page.main_frame, scan={"fields": fields, "scope": 0, "kind": "form"})
+        report = Report(homepage="https://dealer.example/vehicle")
+        fill_form(scope, Contact(), report, accept_marketing_consent=True)
+        assert page.locator("input[name=marketing]").is_checked()
+        assert submission_consent_blocker(report) is None
+        assert any("explicit marketing consent" in field["action"] for field in report.fields)
+        browser.close()
+
+
+def test_marketing_checkbox_with_terms_link_is_not_a_terms_acceptance():
+    label = (
+        "By checking this box, you agree to receive customer care and marketing text messages. "
+        "For more information, please review our Privacy Policy and Terms of Service."
+    )
+    assert heuristics.is_marketing_opt_in(label)
+    assert not heuristics.is_terms_acceptance(label)
+
+
+def test_marketing_consent_flag_does_not_accept_terms_checkbox():
+    html = """<html><body><form>
+      <label><input type='checkbox' name='terms' required>
+        I accept the Terms of Use and agree to receive marketing messages</label>
+    </form></body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content(html)
+        page.locator("input[name=terms]").evaluate("el => el.setAttribute('data-di-field', '0')")
+        scope = Scope(
+            frame=page.main_frame,
+            scan={"fields": [{
+                "idx": 0, "tag": "input", "type": "checkbox", "name": "terms",
+                "label": "I accept the Terms of Use and agree to receive marketing messages",
+                "placeholder": "", "aria_label": "", "id": "", "required": True,
+                "value": "", "checked": False, "visible": True,
+            }], "scope": 0, "kind": "form"},
+        )
+        report = Report(homepage="https://dealer.example/vehicle")
+        fill_form(scope, Contact(), report, accept_marketing_consent=True)
+        assert not page.locator("input[name=terms]").is_checked()
+        assert submission_consent_blocker(report) is not None
+        browser.close()
 
 
 def test_form_opening_anchor_survives_unrelated_nearby_widget_field():
@@ -214,6 +290,144 @@ def test_form_opening_anchor_survives_unrelated_nearby_widget_field():
     }
     ranked = heuristics.rank_triggers([trigger], "https://widget.example/vehicle")
     assert ranked == [(13, 0, trigger["text"])]
+
+
+def test_text_entry_widget_opens_vehicle_specific_embedded_form(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Corolla.htm"
+    html = """<html><body>
+      <a href='/contact.htm'>Contact Us</a>
+      <button aria-label='text-entry' onclick="document.querySelector('#text-form').hidden=false">Text us</button>
+      <div id='text-form' role='dialog' hidden>
+        <h2>Get in Touch via Text</h2>
+        <form>
+          <label>Full Name <input name='full_name'></label>
+          <label>Phone number <input name='phone' type='tel'></label>
+          <label>Message <textarea name='message'></textarea></label>
+          <label><input name='sms_opt_in' type='checkbox' checked>
+            By submitting, you agree to receive text messages from our AI-powered service.</label>
+          <button type='submit'>Submit</button>
+        </form>
+      </div>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=html, content_type="text/html"))
+        page.goto(vehicle_url)
+        report = Report(homepage="https://dealer.example/", dry_run=True)
+        settings = Settings(out_dir=tmp_path, dry_run=True)
+        scope = open_inquiry_form(page, "https://dealer.example/", settings, Budget(20), report)
+        assert scope is not None
+        assert page.url == vehicle_url
+        assert "text-entry" in report.stages[-1].detail
+        fill_form(scope, Contact(), report, accept_marketing_consent=False)
+        assert scope.frame.locator("input[name=full_name]").input_value() == "Test Lead"
+        assert scope.frame.locator("input[name=phone]").input_value() == Contact().phone
+        assert scope.frame.locator("textarea[name=message]").input_value() == Contact().message
+        assert not page.locator("input[name=sms_opt_in]").is_checked()
+        assert not page.evaluate("Boolean(window.submitted)")
+        browser.close()
+
+
+def test_vehicle_inquiry_accepts_cookie_notice_when_accept_is_the_only_choice(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Corolla.htm"
+    html = """<html><body>
+      <div id='cookie-banner'>We use cookies to improve your visit.
+        <button onclick=\"document.querySelector('#cookie-banner').remove();
+          document.querySelector('#inquiry').hidden=false; window.cookieAccepted=true\">I accept</button>
+      </div>
+      <section id='inquiry' hidden><h2>Request information about this vehicle</h2><form>
+        <label>Name <input name='full_name'></label>
+        <label>Email <input name='email' type='email'></label>
+        <button type='submit'>Send Request</button>
+      </form></section>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=html, content_type="text/html"))
+        page.goto(vehicle_url)
+        report = Report(homepage="https://dealer.example/")
+        scope = open_inquiry_form(page, "https://dealer.example/", Settings(out_dir=tmp_path), Budget(20), report)
+        assert scope is not None
+        assert page.url == vehicle_url
+        assert page.evaluate("window.cookieAccepted") is True
+        assert any(stage.name == "cookie_consent" and stage.ok for stage in report.stages)
+        browser.close()
+
+
+def test_delayed_vehicle_widget_is_found_before_generic_contact_navigation(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Corolla.htm"
+    html = """<html><body>
+      <a href='/contact.htm'>Contact Us</a>
+      <script>
+        setTimeout(() => {
+          const trigger = document.createElement('button');
+          trigger.setAttribute('aria-label', 'text-entry');
+          trigger.onclick = () => document.querySelector('#inquiry').hidden = false;
+          document.body.appendChild(trigger);
+        }, 1500);
+      </script>
+      <section id='inquiry' hidden><h2>Request information about this vehicle</h2><form>
+        <label>Name <input name='full_name'></label>
+        <label>Email <input name='email' type='email'></label>
+        <button type='submit'>Send Request</button>
+      </form></section>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=html, content_type="text/html"))
+        page.goto(vehicle_url)
+        report = Report(homepage="https://dealer.example/")
+        scope = open_inquiry_form(page, "https://dealer.example/", Settings(out_dir=tmp_path), Budget(20), report)
+        assert scope is not None
+        assert page.url == vehicle_url
+        assert 'clicked "text-entry"' in report.stages[-1].detail
+        browser.close()
+
+
+@pytest.mark.parametrize("alternate", ["Reject All", "Manage preferences"])
+def test_cookie_notice_is_not_accepted_when_another_choice_is_available(tmp_path, alternate):
+    html = f"""<html><body>
+      <div>We use cookies to improve your visit.
+        <button onclick=\"window.cookieAccepted=true\">I accept</button>
+        <button>{alternate}</button>
+      </div>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content(html)
+        report = Report(homepage="https://dealer.example/")
+        assert not accept_cookie_notice_if_only_choice(page, report)
+        assert page.evaluate("Boolean(window.cookieAccepted)") is False
+        assert report.stages == []
+        browser.close()
+
+
+def test_generic_contact_page_form_is_not_treated_as_vehicle_inquiry(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Corolla.htm"
+    contact_url = "https://dealer.example/contact.htm"
+    vehicle_html = "<html><body><a href='/contact.htm'>Contact Us</a></body></html>"
+    contact_html = """<html><body><h1>Contact Us</h1><form>
+      <label>Email <input type='email' name='email'></label>
+      <label>Phone <input name='phone' type='tel'></label>
+      <label>Message <textarea name='message'></textarea></label>
+      <button type='submit'>Send Message</button>
+    </form></body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=vehicle_html, content_type="text/html"))
+        page.route(contact_url, lambda route: route.fulfill(body=contact_html, content_type="text/html"))
+        page.goto(vehicle_url)
+        report = Report(homepage="https://dealer.example/")
+        scope = open_inquiry_form(page, "https://dealer.example/", Settings(out_dir=tmp_path), Budget(20), report)
+        assert scope is None
+        assert page.url == vehicle_url
+        assert "skipped generic contact navigation away" in report.stages[-1].detail
+        browser.close()
 
 
 def test_button_near_editable_fields_is_still_rejected_as_trigger():

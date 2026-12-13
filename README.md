@@ -86,16 +86,29 @@ pixi run inquiry https://www.southshorehyundai.com/ --headed
 This attempts to submit one real inquiry using the test contact details. The dealership
 may receive it and follow up; only run this when you intend to create a lead.
 
+For this assignment's synthetic `Test Lead`, live runs assume marketing consent so the
+tool can attempt the inquiry. To leave marketing opt-ins unchecked and stop on a form that
+requires consent, add `--no-marketing-consent`:
+
+```powershell
+pixi run inquiry https://www.toyotaonwestern.com/ --headed --no-marketing-consent
+```
+
+Live runs check visible dealership marketing opt-ins and allow marketing-consent wording
+on the Submit action for the supplied contact. Terms of Use acceptance remains blocked.
+Dry runs always fill fields without checking marketing consent or clicking Submit.
+
 In `--dry-run` mode, the tool fills the discovered form and saves a screenshot, then
 stops before clicking Submit. It may report `consent_required` after filling if the
 site makes Submit itself grant marketing consent or accept Terms of Use.
 
-In dry-run mode the browser blocks non-read HTTP methods, including POST, PUT,
-PATCH and DELETE, across the browser context, and disables service workers. The
-report records how many requests were blocked. Some sites use POST for read-only
-inventory searches, so the guard can prevent navigation or forms from working.
-It does not guarantee that a site has no side effects: GET requests may change
-state, and transports such as WebSocket messages are not covered by HTTP routing.
+To let embedded dealership widgets initialize, dry-run permits page and widget
+requests while navigating and opening the form. After the form is discovered, it
+blocks non-read HTTP methods (POST, PUT, PATCH and DELETE) while filling, disables
+service workers, and never clicks Submit. The report records how many requests
+were blocked. This is a no-submit mode rather than a no-network mode: page scripts
+can make background requests before form discovery, GET requests may change state,
+and transports such as WebSocket messages are not covered by HTTP routing.
 
 For a faster no-submit batch check, put homepages in `urls.txt` (one per line, `#` for comments):
 
@@ -176,8 +189,8 @@ that runs past the budget plus 90 seconds has its browser stopped and reports `t
 | 1. Load homepage | Opens the URL, closes cookie banners by choosing *Reject* or *Close* only | `load_failed` |
 | 2. New inventory | Scores links for new-vehicle wording and paths, drops used, service and finance links, and tries clicking suitable links, including links in dropdowns. If necessary it falls back to URLs, common paths and `sitemap.xml`. Scrolls and presses *Load more* on the listing. | `no_new_inventory_page` |
 | 3. Vehicle page | Scores and clicks suitable vehicle links by VIN, model-year slug, and path, then falls back to URLs, schema.org `Car`/`Vehicle` JSON-LD and `data-href` cards. Accepts a page whose URL carries a VIN when that VIN appears on the page. Otherwise the page must show no more than two different VINs and no more than two stock numbers. Listing pages with more are rejected. | `no_vehicle_detail_page` |
-| 4. Inquiry form | Searches the page and its frames for a visible lead form or inquiry trigger, including controls that appear after a delay. It accepts an email field or a phone-and-message pair, and requires a suitable action button and inquiry context; it excludes login, search, newsletter and sign-up forms. It does not treat a submit control as a form opener. | `no_inquiry_form` |
-| 5. Fill | Classifies each field by name, id, label, placeholder and autocomplete. Fills test values into text boxes and textareas only. Leaves marketing opt-ins unchecked, clears preselected marketing/Terms boxes, and stops if submission requires one. A required select gets its first real option, with *Email* preferred. Leaves hidden honeypot fields empty. | (recorded per field) |
+| 4. Inquiry form | Searches the vehicle page and its frames for a visible lead form or inquiry trigger, including controls that appear after a delay. It accepts an email field or a phone-and-message pair, and requires a suitable action button and inquiry context; it excludes login, search, newsletter and sign-up forms. It prefers on-vehicle widgets to generic Contact Us links and rejects forms reached only by leaving the selected vehicle page. If a visible cookie notice has no Reject, Close or preferences choice and its sole choice is Accept, the tool accepts it on the vehicle page and records that step; this can reveal an embedded inquiry widget. | `no_inquiry_form` |
+| 5. Fill | Classifies each field by name, id, label, placeholder and autocomplete. Fills test values into text boxes and textareas only. Live runs assume marketing consent for the synthetic Test Lead by default; `--no-marketing-consent` leaves those boxes unchecked. Dry runs never opt in. Terms boxes stay unchecked. A required select gets its first real option, with *Email* preferred. Leaves hidden honeypot fields empty. | (recorded per field) |
 | 6. Submit and confirm | Clicks the one submit button it chose. If it has no submit button it would click, it stops and sends nothing. Then it watches for a new thank-you message, a thank-you URL, a new error message, a visible captcha, and the POST response. | see outcomes below |
 
 ### Outcomes
@@ -188,7 +201,7 @@ that runs past the budget plus 90 seconds has its browser stopped and reports `t
 - `validation_error`: the site showed an error after submitting, for example a required field left empty. The message is in `error_text`.
 - `not_confirmed`: the submit click happened, but none of the signals above were seen.
 - `no_submit_button`: the form had no submit control the tool would click, so nothing was sent.
-- `consent_required`: the form requires marketing/telemarketing opt-in, the Submit text explicitly grants recurring marketing consent, or submission accepts Terms of Use. The tool leaves opt-in controls unchecked and does not click Submit. Dry runs can still fill the form before reporting this outcome.
+- `consent_required`: the form requires marketing/telemarketing opt-in that could not be applied, the Submit text explicitly grants recurring marketing consent while `--no-marketing-consent` is set, or submission accepts Terms of Use. The tool does not click Submit. Dry runs can still fill the form before reporting this outcome.
 - `dry_run_ready`: the form was filled without an intended submit click (`--dry-run` only); see the dry-run network guard limitations above.
 - `blocked_bot_protection`, `rate_limited`: the site or its CDN denied automated access,
   or returned HTTP 429. The run stops there; the report records a sanitized reason, and the
@@ -342,13 +355,23 @@ Two bugs found during the dry runs are fixed. First, a promo listing page was ac
 ## Known limitations
 
 - **Access varies by site and run.** Earlier headless tests encountered seven bot-protection blocks. The tool reports a detected block or challenge; it does not solve a challenge. The same site can behave differently between a headless run and a visible browser run, so results are observations rather than a guarantee for another network or session.
-- **The expanded sample used nine live-mode runs across distinct sites:** seven confirmed, one `likely_submitted`, and one `no_inquiry_form`. Toyota on Western was separately stopped in headed dry-run mode with `consent_required`. A live test can create a real lead in a dealership system and prompt follow-up; test campaigns require owner approval. The tool makes one attempt per site and never retries.
+- **The expanded sample used nine live-mode runs across distinct sites:** seven confirmed, one `likely_submitted`, and one `no_inquiry_form`. Toyota on Western's later headed dry run accepted its sole cookie choice but still ended `no_inquiry_form`; the CLI browser did not expose the text-entry widget. A live test can create a real lead in a dealership system and prompt follow-up, so use only authorized test data. The tool makes one attempt per site and never retries.
 - **Required fields it cannot fill block the submit.** The tool fills the fields it can classify. A required field it cannot classify, or one that needs a specific value such as a VIN, a price or a date, leaves the form blocked. The run then reports `validation_error` or `not_confirmed`.
 - **Platform coverage is limited.** The fixtures are small hand-built pages, not copies of dealer platforms. Reaching a form on the tested sites does not establish coverage of other dealership layouts.
 - **Vehicle pages without links.** If a listing has no vehicle links, the tool tries click-through and then sitemap vehicle URLs. On Riverhead Hyundai's listing no vehicle page was found, so the run stops with `no_vehicle_detail_page`.
 - **Listing and vehicle pages are told apart by VIN and stock count.** A detail page with three or more VINs is accepted only when its URL carries that vehicle's own VIN. Otherwise a page with more than two VINs or stock numbers is treated as a listing, and the tool tries the next candidate.
 - **Confirmation is read from text and URLs.** A site that confirms only by email, or by a page the tool does not recognise, is reported as `not_confirmed`. `likely_submitted` (a 2xx or 3xx POST with the form closing) is not counted as a confirmation.
-- **Test values are untested against real validators.** Some dealer forms may reject example.com addresses or 555-01XX numbers. Chicago Toyota's SMS widget rejected the reserved `555` test phone prefix; use `--phone` to supply a site-accepted value when appropriate. A phone value does not grant consent, and the tool still will not submit a form whose Submit action opts into marketing.
+- **Test values are untested against real validators.** Some dealer forms may reject example.com addresses or 555-01XX numbers. Chicago Toyota's SMS widget rejected the reserved `555` test phone prefix; use `--phone` to supply a site-accepted value when appropriate. For the synthetic assignment test lead, live runs assume marketing consent; use `--no-marketing-consent` to opt out.
 - **Forms that need more than one step fail.** Phone-only forms without a message field, multi-step wizards, login walls and forms that require a VIN, price or appointment time are out of scope.
 - **Time limit.** Each site runs in its own process and is stopped at `--budget` plus 90 seconds, which closes the browser. A run that hits the limit reports `timeout`.
 - **Headed and headless runs can differ.** Visible runs are useful for observing navigation; a successful visible dry run does not establish that a headless run or a live submission will succeed.
+
+### Latest end-to-end checks (December 13, 2026)
+
+| Site and mode | Result | Evidence |
+|---|---|---|
+| Hyundai of 110, headed live | `confirmed`; the tool observed the thank-you message and an HTTP 200 form POST. | [Run report](evidence/hyundai-of-110-live-2026-12-13/report.json), [filled form](evidence/hyundai-of-110-live-2026-12-13/form_filled.png), [after submit](evidence/hyundai-of-110-live-2026-12-13/after_submit.png) |
+| South Shore Hyundai, headed dry run | `dry_run_ready`; synthetic fields were filled and the marketing opt-in stayed unchecked. No submission was made. | [Run report](evidence/southshore-hyundai-dry-run-2026-12-13/report.json), [filled form](evidence/southshore-hyundai-dry-run-2026-12-13/form_filled.png) |
+| Toyota on Western, headed dry run | `no_inquiry_form`; the sole cookie choice was accepted and reported, but the CLI browser did not expose the text-entry widget. The generic Contact Us link was skipped because it leaves the vehicle page. | [Run report](evidence/toyota-on-western-dry-run-2026-12-13/report.json), [vehicle page](evidence/toyota-on-western-dry-run-2026-12-13/no_form.png) |
+
+The Hyundai of 110 confirmation message was “Shopper Assurance Hope On Wheels Thank You! An experienced Internet Manager will contact you shortly.” The saved after-submit screenshot still shows the form dialog open; the run report records the new confirmation text and the HTTP 200 POST response. The visible-browser Toyota check showed the text widget on the vehicle page, but the standalone CLI run did not discover it, so that site remains an unresolved automation limitation.

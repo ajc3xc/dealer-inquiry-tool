@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import Frame, Page, TimeoutError as PlaywrightTimeout, sync_playwright
 
@@ -30,6 +30,9 @@ from .models import Contact, Report, Settings
 
 class BudgetExceeded(Exception):
     """The per-dealership time budget ran out."""
+
+
+GENERIC_CONTACT_NAV_RE = re.compile(r"^contact(?: us| (?:the )?dealer| sales)?$", re.I)
 
 
 class Budget:
@@ -143,6 +146,40 @@ def close_overlays(page: Page) -> None:
         except Exception:
             return
         page.wait_for_timeout(400)
+
+
+def accept_cookie_notice_if_only_choice(page: Page, report: Report) -> bool:
+    """Accept a clear cookie notice only when accept is its sole visible choice."""
+    visible_text = safe_eval(page, js.VISIBLE_TEXT) or ""
+    if not h.COOKIE_NOTICE_RE.search(visible_text):
+        return False
+
+    triggers = [t for t in safe_eval(page, js.TRIGGERS) if t.get("visible")]
+    if any(h.REJECT_COOKIE_RE.fullmatch(t.get("text", "").strip()) for t in triggers):
+        return False
+    if any(h.COOKIE_SETTINGS_RE.fullmatch(t.get("text", "").strip()) for t in triggers):
+        return False
+    hit = next(
+        (t for t in triggers if h.ACCEPT_COOKIE_RE.fullmatch(t.get("text", "").strip())),
+        None,
+    )
+    if hit is None:
+        return False
+
+    text = hit["text"].strip()
+    try:
+        page.locator(f'[data-di-trigger="{hit["idx"]}"]').first.click(timeout=2000)
+    except Exception as exc:
+        report.stage("cookie_consent", False, page.url, f'could not click sole cookie choice "{text}": {type(exc).__name__}')
+        return False
+    page.wait_for_timeout(900)
+    report.stage(
+        "cookie_consent",
+        True,
+        page.url,
+        f'accepted the visible cookie notice using its sole choice "{text}" to continue vehicle form discovery',
+    )
+    return True
 
 
 def click_trigger(frame: Frame, idx: int, text: str, timeout_ms: int = 4000) -> None:
@@ -558,6 +595,16 @@ def open_inquiry_form(page: Page, base: str, s: Settings, budget: Budget, report
         report.stage("open_inquiry_form", True, page.url, f"form already on page (score {found.score})")
         return found
 
+    # Some dealer VDP widgets are not injected until a one-choice cookie banner
+    # is dismissed. Reject/Close is preferred above; accept only this clear,
+    # unavoidable cookie notice and record the choice in the run report.
+    if accept_cookie_notice_if_only_choice(page, report):
+        close_overlays(page)
+        found = best_form(page)
+        if found is not None:
+            report.stage("open_inquiry_form", True, page.url, f"form appeared after cookie notice (score {found.score})")
+            return found
+
     vehicle_url = page.url
     notes: list[str] = []
     tried: set[tuple[Frame, str]] = set()
@@ -578,8 +625,27 @@ def open_inquiry_form(page: Page, base: str, s: Settings, budget: Budget, report
                 # Embedded widgets can use their own origin for in-frame links.
                 # Still reject links that leave the frame's origin/site.
                 frame_base = base if frame == page.main_frame else frame.url
-                for score, idx, text in h.rank_triggers(frame.evaluate(js.TRIGGERS), frame_base):
+                triggers = frame.evaluate(js.TRIGGERS)
+                trigger_by_idx = {t.get("idx"): t for t in triggers}
+                for score, idx, text in h.rank_triggers(triggers, frame_base):
                     if (frame, text) not in tried:
+                        trigger = trigger_by_idx.get(idx, {})
+                        href = trigger.get("href", "")
+                        if (
+                            frame == page.main_frame
+                            and trigger.get("tag") == "a"
+                            and href
+                            and GENERIC_CONTACT_NAV_RE.fullmatch(text.strip())
+                        ):
+                            destination = urlsplit(urljoin(frame.url, href))
+                            current = urlsplit(page.url)
+                            if (
+                                h.same_site(destination.geturl(), page.url)
+                                and destination.path.rstrip("/") != current.path.rstrip("/")
+                            ):
+                                notes.append(f'"{text}": skipped generic contact navigation away from the vehicle page')
+                                tried.add((frame, text))
+                                continue
                         candidates.append((score, frame, idx, text))
             except Exception:
                 continue  # A frame may detach or navigate while scanning.
@@ -602,6 +668,11 @@ def open_inquiry_form(page: Page, base: str, s: Settings, budget: Budget, report
             continue
         found = wait_for_form(page, 6000)
         if found is not None:
+            if page.url != vehicle_url and not is_vehicle_page_here(page):
+                notes.append(f'"{text}": form found after leaving the selected vehicle page; skipped')
+                load(page, vehicle_url, s.page_timeout_ms)
+                close_overlays(page)
+                continue
             report.stage("open_inquiry_form", True, page.url, f'clicked "{text}" (score {score}), form score {found.score}')
             return found
         notes.append(f'"{text}": no form')
@@ -614,7 +685,13 @@ def open_inquiry_form(page: Page, base: str, s: Settings, budget: Budget, report
 
 # -------------------------------------------------------------- stage 5: filling
 
-def fill_form(scope: Scope, contact: Contact, report: Report) -> None:
+def fill_form(
+    scope: Scope,
+    contact: Contact,
+    report: Report,
+    *,
+    accept_marketing_consent: bool = False,
+) -> None:
     frame = scope.frame
     radio_groups: dict[str, list[tuple[dict, object, str]]] = {}
     for f in scope.scan["fields"]:
@@ -630,8 +707,10 @@ def fill_form(scope: Scope, contact: Contact, report: Report) -> None:
                 hint = " ".join([f["label"], f["name"], f["id"], f["aria_label"]])
                 marketing_opt_in = h.is_marketing_opt_in(hint)
                 terms_acceptance = h.is_terms_acceptance(hint)
-                if marketing_opt_in or terms_acceptance:
-                    consent_name = "marketing opt-in" if marketing_opt_in else "Terms acceptance"
+                # Terms acceptance is a separate choice and is never covered by the
+                # marketing-consent flag, even if both appear in one label.
+                if terms_acceptance:
+                    consent_name = "Terms acceptance"
                     if f["checked"]:
                         try:
                             locator.uncheck(timeout=4000)
@@ -644,6 +723,36 @@ def fill_form(scope: Scope, contact: Contact, report: Report) -> None:
                             )
                     if f["required"]:
                         report.field_action(kind, label, f"blocked: required {consent_name} left unchecked")
+                    continue
+                if marketing_opt_in:
+                    if accept_marketing_consent:
+                        if not f["checked"]:
+                            try:
+                                locator.check(timeout=4000)
+                            except Exception as exc:
+                                report.field_action(
+                                    kind,
+                                    label,
+                                    f"blocked: could not apply marketing opt-in ({type(exc).__name__})",
+                                )
+                                continue
+                        action = "already checked with explicit marketing consent" if f["checked"] else (
+                            "checked with explicit marketing consent"
+                        )
+                        report.field_action(kind, label, action)
+                    else:
+                        if f["checked"]:
+                            try:
+                                locator.uncheck(timeout=4000)
+                                report.field_action(kind, label, "unchecked marketing opt-in")
+                            except Exception as exc:
+                                report.field_action(
+                                    kind,
+                                    label,
+                                    f"blocked: could not clear marketing opt-in ({type(exc).__name__})",
+                                )
+                        if f["required"]:
+                            report.field_action(kind, label, "blocked: required marketing opt-in left unchecked")
                     continue
                 if not f["checked"] and h.should_check(f["required"], hint):
                     locator.check(timeout=4000)
@@ -696,11 +805,16 @@ def submission_consent_blocker(report: Report) -> Optional[dict]:
     return next((field for field in report.fields if field.get("action", "").startswith("blocked:")), None)
 
 
-def submission_guard_reason(scope: Scope, report: Report) -> Optional[str]:
+def submission_guard_reason(
+    scope: Scope,
+    report: Report,
+    *,
+    accept_marketing_consent: bool = False,
+) -> Optional[str]:
     blocker = submission_consent_blocker(report)
     if blocker is not None:
-        return f"required marketing opt-in or Terms acceptance left unchecked: {blocker['label']}"
-    if h.submission_accepts_marketing(scope.scan.get("text", "")):
+        return f"marketing opt-in or Terms acceptance could not be safely set: {blocker['label']}"
+    if not accept_marketing_consent and h.submission_accepts_marketing(scope.scan.get("text", "")):
         return "submitting this inquiry explicitly consents to recurring marketing communications"
     if h.submission_accepts_terms(scope.scan.get("text", "")):
         return "submitting this inquiry explicitly accepts Terms of Use"
@@ -817,7 +931,15 @@ def _form_location(page: Page, scope: Scope) -> str:
     return "dialog" if scope.scan.get("in_dialog") else "page"
 
 
-def _drive(page: Page, homepage: str, s: Settings, report: Report, budget: Budget, run_dir: Path) -> None:
+def _drive(
+    page: Page,
+    homepage: str,
+    s: Settings,
+    report: Report,
+    budget: Budget,
+    run_dir: Path,
+    dry_run_guard: dict | None = None,
+) -> None:
     ok, detail = load(page, homepage, s.page_timeout_ms)
     if not ok:
         report.stage("load_homepage", False, homepage, detail)
@@ -847,10 +969,19 @@ def _drive(page: Page, homepage: str, s: Settings, report: Report, budget: Budge
         report.screenshots.append(shot(page, run_dir, "no_form"))
         return
     report.form_location = _form_location(page, scope)
+    if s.dry_run and dry_run_guard is not None:
+        # Let dealer and embedded-widget scripts initialize during navigation.
+        # Once the form is open, block writes while test values are filled.
+        dry_run_guard["armed"] = True
 
-    fill_form(scope, s.contact, report)
+    accept_marketing_consent = s.accept_marketing_consent and not s.dry_run
+    fill_form(scope, s.contact, report, accept_marketing_consent=accept_marketing_consent)
     report.screenshots.append(shot(page, run_dir, "form_filled"))
-    guard_reason = submission_guard_reason(scope, report)
+    guard_reason = submission_guard_reason(
+        scope,
+        report,
+        accept_marketing_consent=accept_marketing_consent,
+    )
     if guard_reason is not None:
         report.outcome = "consent_required"
         report.error = f"Submission skipped because {guard_reason}."
@@ -890,12 +1021,14 @@ def run_site(homepage: str, settings: Settings) -> Report:
                 service_workers="block" if settings.dry_run else "allow",
             )
             blocked_writes = []
+            dry_run_guard = {"armed": False}
             if settings.dry_run:
-                # Guard the whole context, including frames and new pages, before
-                # loading anything. Service workers cannot bypass this routing.
+                # Allow page/widget initialization, then block writes once the
+                # vehicle inquiry form is open and the tool starts filling it.
+                # Service workers cannot bypass this context-wide routing.
                 def guard_dry_run(route):
                     method = route.request.method.upper()
-                    if method not in {"GET", "HEAD", "OPTIONS"}:
+                    if dry_run_guard["armed"] and method not in {"GET", "HEAD", "OPTIONS"}:
                         blocked_writes.append(method)
                         route.abort("blockedbyclient")
                     else:
@@ -905,7 +1038,7 @@ def run_site(homepage: str, settings: Settings) -> Report:
             page = context.new_page()
             page.set_default_timeout(settings.page_timeout_ms)
             try:
-                _drive(page, homepage, settings, report, budget, run_dir)
+                _drive(page, homepage, settings, report, budget, run_dir, dry_run_guard)
             except Blocked as blocked:
                 report.outcome = blocked.outcome
                 report.error = blocked.detail
@@ -919,7 +1052,12 @@ def run_site(homepage: str, settings: Settings) -> Report:
                 report.error = f"{type(exc).__name__}: {first_line[:300]}"
             finally:
                 if settings.dry_run:
-                    report.stage("dry_run_network_guard", True, "", f"blocked {len(blocked_writes)} non-read HTTP request(s); service workers disabled")
+                    report.stage(
+                        "dry_run_network_guard",
+                        True,
+                        "",
+                        f"blocked {len(blocked_writes)} non-read HTTP request(s) after inquiry form discovery; service workers disabled",
+                    )
                 context.close()
         finally:
             browser.close()

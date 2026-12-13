@@ -21,8 +21,8 @@ class Contact:
     state: str = "IL"
     address: str = "100 Test Street"
     message: str = (
-        "This is an automated test inquiry for form testing. Please disregard. "
-        "There is no purchase intent."
+        "Please send me more information about this vehicle. This is an automated test inquiry "
+        "with no purchase intent; please disregard."
     )
     generic: str = "Test"
 
@@ -35,6 +35,7 @@ class Contact:
 class Settings:
     out_dir: Path = Path("runs")
     dry_run: bool = False
+    accept_marketing_consent: bool = False
     headless: bool = True
     budget_seconds: int = 240
     page_timeout_ms: int = 25_000

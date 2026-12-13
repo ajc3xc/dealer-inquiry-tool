@@ -1,0 +1,57 @@
+{
+  "homepage": "https://www.toyotaonwestern.com/",
+  "dry_run": true,
+  "outcome": "no_inquiry_form",
+  "inventory_url": "https://www.toyotaonwestern.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+  "form_location": "",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Inventory\" (score 12); 48 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "cookie_consent",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "accepted the visible cookie notice using its sole choice \"I accept\" to continue vehicle form discovery"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": false,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "\"Contact Us\": skipped generic contact navigation away from the vehicle page"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 0 non-read HTTP request(s) after inquiry form discovery; service workers disabled"
+    }
+  ],
+  "fields": [],
+  "screenshots": [
+    "runs\\toyota-final-evidence-dry\\www-toyotaonwestern-com-20261213-090133\\no_form.png"
+  ],
+  "run_dir": "runs\\toyota-final-evidence-dry\\www-toyotaonwestern-com-20261213-090133",
+  "started_at": "2026-12-13T09:01:33",
+  "seconds": 40.84
+}

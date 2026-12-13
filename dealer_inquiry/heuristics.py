@@ -258,7 +258,7 @@ TRIGGER_RULES = (
     (re.compile(r"contact", re.I), 4),
     (re.compile(r"test drive", re.I), 3),
 )
-TEXT_WIDGET_TRIGGER_RE = re.compile(r"^text$", re.I)
+TEXT_WIDGET_TRIGGER_RE = re.compile(r"^(?:text|text-entry)$", re.I)
 TRIGGER_NEG_RE = re.compile(
     r"\b(?:buy|lease|finance|financing|apply|trade|service|parts|sign in|log in|login|cart|share|"
     r"print|save|compare|favorite|chat|call|text|directions|map|credit|warranty|facebook|twitter|"
@@ -273,6 +273,19 @@ LOAD_MORE_RE = re.compile(
 REJECT_COOKIE_RE = re.compile(
     r"^(?:reject(?: all)?|decline(?: all)?|deny(?: targeting cookies)?|no,? thanks|no thank you|only necessary|necessary only|"
     r"use necessary cookies|continue without accepting|not now|close|dismiss|x|×)$",
+    re.I,
+)
+COOKIE_NOTICE_RE = re.compile(
+    r"\b(?:we use|we may use|this site uses|this website uses|our site uses) cookies?\b",
+    re.I,
+)
+ACCEPT_COOKIE_RE = re.compile(
+    r"^(?:i accept|accept(?: all)?(?: cookies?)?|accept cookies?|allow all cookies?)$",
+    re.I,
+)
+COOKIE_SETTINGS_RE = re.compile(
+    r"^(?:(?:manage|change|customi[sz]e|update) (?:cookie )?(?:settings|preferences)|"
+    r"cookie (?:settings|preferences)|privacy settings)$",
     re.I,
 )
 
@@ -316,7 +329,13 @@ def rank_triggers(triggers: Sequence[dict], base_url: str, rules=TRIGGER_RULES, 
             continue
         if TRIGGER_NEG_RE.search(text) and not text_widget:
             continue
-        score = 6 if text_widget else max((w for rx, w in rules if rx.search(text)), default=0)
+        # Prefer the on-vehicle text widget to generic Contact Us links that
+        # navigate to a site-wide form with no vehicle context.
+        text_entry_widget = text.strip().casefold() == "text-entry"
+        score = (
+            11 if text_entry_widget else 6 if text_widget
+            else max((w for rx, w in rules if rx.search(text)), default=0)
+        )
         if form_link:
             # Prefer an explicit form route over a generic price CTA that may
             # lead to a shopping or payment flow instead.
@@ -367,8 +386,13 @@ PLACEHOLDER_OPTION_RE = re.compile(
 CONSENT_HINT = re.compile(r"agree|consent|acknowledg|i have read|terms|privacy|accept|policy|authori[sz]e", re.I)
 MARKETING_HINT = re.compile(r"marketing|newsletter|promot|offers?|sms|text messages?|sign me up|subscribe|updates|deals", re.I)
 TERMS_ACCEPTANCE_HINT = re.compile(
-    r"terms of use|terms of service|terms and conditions|terms & conditions|agree.{0,40}terms|accept.{0,40}terms",
+    r"terms of use|terms of service|terms and conditions|terms & conditions",
     re.I,
+)
+TERMS_ACCEPTANCE_ACTION_HINT = re.compile(
+    r"(?:\b(?:agree|accept|acknowledg\w*|consent to)\b.{0,35}\bterms of (?:use|service)|"
+    r"\bterms of (?:use|service)\b.{0,35}\b(?:agree|accept|acknowledg\w*|consent to))",
+    re.I | re.S,
 )
 SUBMISSION_TERMS_HINT = re.compile(
     r"\bby (?:submitting|clicking (?:submit|send)|sending)\b.{0,240}"
@@ -497,7 +521,12 @@ def is_marketing_opt_in(label_hint: str) -> bool:
 
 
 def is_terms_acceptance(label_hint: str) -> bool:
-    return bool(TERMS_ACCEPTANCE_HINT.search(label_hint or ""))
+    hint = label_hint or ""
+    # A marketing checkbox may link to the Terms of Service as extra reading;
+    # that mention alone does not turn its marketing opt-in into a Terms checkbox.
+    if is_marketing_opt_in(hint):
+        return bool(TERMS_ACCEPTANCE_ACTION_HINT.search(hint))
+    return bool(TERMS_ACCEPTANCE_HINT.search(hint))
 
 
 def submission_accepts_terms(text: str) -> bool:

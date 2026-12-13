@@ -120,10 +120,27 @@ def test_consent_boxes_are_ticked_but_marketing_is_not():
     assert not h.should_check(False, "Send me special offers by text message")
     assert not h.should_check(True, "Send me special offers")
     assert not h.should_check(True, "I agree to the Terms of Use")
+    assert h.is_terms_acceptance("I agree to the Terms of Use")
+    assert not h.is_terms_acceptance(
+        "Agree to marketing messages; review our Privacy Policy and Terms of Service for more information"
+    )
     assert h.submission_accepts_terms(
         "By submitting this form you are expressly consenting to the Terms of Use."
     )
     assert not h.submission_accepts_terms("Please review our Terms of Use for more information.")
+
+
+def test_text_entry_widget_beats_generic_contact_navigation():
+    triggers = [
+        {"idx": 0, "text": "Contact Us", "tag": "a", "href": "https://dealer.example/contact.htm",
+         "visible": True, "in_nav": False, "in_form": False, "explicit_submit": False, "near_fields": False},
+        {"idx": 1, "text": "text-entry", "tag": "button", "href": "", "visible": True,
+         "in_nav": False, "in_form": False, "explicit_submit": False, "near_fields": False},
+    ]
+
+    assert h.rank_triggers(triggers, "https://dealer.example/") == [
+        (11, 1, "text-entry"), (7, 0, "Contact Us")
+    ]
 
 
 def test_newsletter_only_form_is_not_an_inquiry_form():

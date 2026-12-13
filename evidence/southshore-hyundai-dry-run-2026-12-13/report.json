@@ -1,0 +1,87 @@
+{
+  "homepage": "https://www.southshorehyundai.com/",
+  "dry_run": true,
+  "outcome": "dry_run_ready",
+  "inventory_url": "https://www.southshorehyundai.com/searchnew.aspx",
+  "vehicle_url": "https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902",
+  "form_location": "dialog",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.southshorehyundai.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.southshorehyundai.com/searchnew.aspx",
+      "detail": "clicked nav link \"New Vehicles\" (score 12); 24 vehicle links, 14 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902",
+      "detail": "clicked vehicle link \"\" (score 13)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.southshorehyundai.com/new-Valley+Stream-2026-Hyundai-Venue-SE-KMHRB8A39TU503902",
+      "detail": "clicked \"Confirm Availability\" (score 9), form score 16"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 26 non-read HTTP request(s) after inquiry form discovery; service workers disabled"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "*First Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "*Last Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "*Email:",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "*Phone:",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "*Zip Code",
+      "action": "filled"
+    },
+    {
+      "kind": "select",
+      "label": "Preferred Contact:",
+      "action": "selected Email"
+    },
+    {
+      "kind": "message",
+      "label": "Comments:",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\southshore-final-consent-dry\\www-southshorehyundai-com-20261213-085347\\form_filled.png"
+  ],
+  "run_dir": "runs\\southshore-final-consent-dry\\www-southshorehyundai-com-20261213-085347",
+  "started_at": "2026-12-13T08:53:47",
+  "seconds": 119.34
+}

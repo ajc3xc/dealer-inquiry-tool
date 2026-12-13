@@ -28,6 +28,7 @@ def test_contact_cli_options_reach_site_runner(monkeypatch, capsys):
     def fake_run_site(url, settings):
         captured["url"] = url
         captured["contact"] = settings.contact
+        captured["accept_marketing_consent"] = settings.accept_marketing_consent
         return FakeReport()
 
     monkeypatch.setattr(cli, "run_site", fake_run_site)
@@ -40,6 +41,7 @@ def test_contact_cli_options_reach_site_runner(monkeypatch, capsys):
     ])
 
     assert result == 0
+    assert captured["accept_marketing_consent"] is False  # dry-run never opts in
     contact = captured["contact"]
     assert contact.first_name == "Jane Q"
     assert contact.last_name == "Public"
@@ -66,7 +68,7 @@ def test_run_isolated_forwards_contact_cli_options(monkeypatch):
 
     monkeypatch.setattr(cli.subprocess, "Popen", fake_popen)
     args = cli.build_parser().parse_args([
-        "https://dealer.example/", "--dry-run", "--name", "Jane Doe",
+        "https://dealer.example/", "--name", "Jane Doe", "--no-marketing-consent",
         "--email", "jane@example.test", "--phone", "312-555-0101",
         "--address", "1 Main St", "--city", "Chicago", "--state", "IL",
         "--zip-code", "60601", "--message", "Please contact me.",
@@ -83,6 +85,29 @@ def test_run_isolated_forwards_contact_cli_options(monkeypatch):
     ]:
         index = captured["command"].index(option)
         assert captured["command"][index + 1] == value
+    assert "--no-marketing-consent" in captured["command"]
+
+
+@pytest.mark.parametrize(
+    ("extra_args", "expected_marketing_consent"),
+    [([], True), (["--no-marketing-consent"], False), (["--dry-run"], False)],
+)
+def test_live_defaults_to_marketing_consent_and_dry_run_never_opts_in(
+    monkeypatch, extra_args, expected_marketing_consent
+):
+    captured = {}
+
+    class FakeReport:
+        def to_dict(self):
+            return {"outcome": "confirmed"}
+
+    def fake_run_site(url, settings):
+        captured["marketing_consent"] = settings.accept_marketing_consent
+        return FakeReport()
+
+    monkeypatch.setattr(cli, "run_site", fake_run_site)
+    assert cli.main(["https://dealer.example/", "--single-json", *extra_args]) == 0
+    assert captured["marketing_consent"] is expected_marketing_consent
 
 
 def test_parallel_dry_run_batch_preserves_input_order_in_summary(tmp_path, monkeypatch, capsys):
