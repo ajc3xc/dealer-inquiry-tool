@@ -15,8 +15,7 @@ details (name **Test Lead**), submits it once, and reports whether the site conf
 
 ## Get the source
 
-To make a fresh checkout, run this in a terminal. The repository is currently private,
-so GitHub must authenticate an account that has access:
+To make a fresh checkout, run this in a terminal. The repository is public:
 
 ```powershell
 git clone https://github.com/ajc3xc/dealer-inquiry-tool.git
@@ -252,7 +251,7 @@ delayed embedded forms and submit controls that must not be clicked as openers.
 
 ## Results so far
 
-**Offline suite:** 108 tests passed in the Pixi environment on December 12, 2026.
+**Offline suite:** 134 tests passed in the Pixi environment on December 13, 2026.
 Run it with `pixi run test`.
 
 **Independent code review before the live attempt.** A read-only review of the code, the README and the repo found 14 confirmed problems. The ones that could report a wrong result were fixed first, each with a test:
@@ -271,7 +270,7 @@ Documentation claims the code did not support were corrected at the same time.
 - *Second run* (`runs/live-south-shore-2`): outcome `confirmed`. The site showed "Thank You! An experienced Appointment Coordinator will contact you shortly." The form closed, the POST returned 200, and no error was recorded. The contact details were test values, so the dealership may try to reach the fake phone number and email address.
 - *Third run* (`runs/live-approved-20261211/jeffwylerspringfieldchevrolet-com-20261211-172430`): outcome `likely_submitted`. The POST returned 200 and the form closed, but the page showed no confirmation text or URL, so this does not count as a confirmed success. This was one of the research candidates, not a known member of the reviewer's 10-site set. No retry was made.
 
-**Expanded visible campaign: 7 confirmations across a 10-homepage sample.** The challenge posting does not name specific sites, so this is a self-selected sample. Nine sites ran in live mode; one additional site was safely stopped by the consent guard during a headed dry run. The first South Shore validation error was an earlier attempt at the same site and is not counted in the sample. Every successful run includes `form_filled.png`, `after_submit.png`, and its `report.json`. See the [evidence index](runs/evidence-index-20261211.md).
+**Latest live result: 8 confirmed submissions across a 10-homepage sample.** The challenge posting does not name specific sites, so this is a self-selected sample. All ten distinct sample homepages have now had a live attempt: eight were confirmed, one was `likely_submitted`, and one returned `no_inquiry_form`. The December 11 evidence index records the original seven confirmations; Toyota on Western was confirmed in a new live run on December 13. See the [systematic site-coverage matrix](docs/site-coverage-2026-12-13.md) and [Toyota on Western evidence](evidence/toyota-on-western-impel-2026-12-13/).
 
 | Tested homepage | Outcome | Notes |
 |---|---|---|
@@ -284,15 +283,14 @@ Documentation claims the code did not support were corrected at the same time.
 | [Ed Napleton Honda](https://www.ednapletonhonda.com/) | `confirmed` | Visible “We have received your information” message. |
 | [Jeff Wyler Springfield Chevrolet](https://jeffwylerspringfieldchevrolet.com/) | `likely_submitted` | POST returned 200 and form closed, but no confirmation text; not counted. |
 | [Chicago Northside Toyota](https://www.chicagotoyota.com/) | `no_inquiry_form` | Historical live run: it reached a vehicle page but missed the floating Text widget; no lead sent. The follow-up dry run below now finds and fills that form, then stops for marketing consent. |
-| [Toyota on Western](https://www.toyotaonwestern.com/) | `consent_required` | Headed dry run found a required, prechecked marketing SMS opt-in. The tool cleared it and stopped before Submit. |
+| [Toyota on Western](https://www.toyotaonwestern.com/) | `confirmed` | The December 13 live run found the Impel SMS widget, submitted once, and received a thank-you message. Its headed dry run filled the widget and left SMS opt-in unchecked. |
 
-The Toyota on Western run exposed two consent-handling gaps: the site had a
-preselected marketing checkbox, and its control was marked required. The tool
-now clears preselected marketing or Terms boxes, never checks marketing even if
-required, and reports `consent_required` without submitting when the form needs
-marketing opt-in or Terms acceptance. It also detects Submit copy that explicitly
-grants recurring marketing consent or accepts Terms of Use. Regression tests cover
-these cases.
+The earlier Toyota on Western dry run exposed an unlabeled SMS launcher, a Submit
+button outside the `<form>`, and a prechecked opt-in that a normal click could not
+clear. The tool now finds this widget, includes dialog-level Submit controls, and
+verifies checkbox state. Dry-run leaves SMS consent unchecked and never submits;
+live mode applies the configured Test Lead consent assumption. Regression tests
+cover the launcher, external disabled Submit button, and styled checkbox.
 
 **Follow-up headed dry runs: Chicago Toyota and Toyota on Western.** Both runs used
 `--dry-run`, filled the page's visible form with test contact details, and stopped
@@ -302,7 +300,7 @@ not new confirmed submissions.
 | Site | Outcome | Evidence |
 |---|---|---|
 | [Chicago Northside Toyota](https://www.chicagotoyota.com/) | `consent_required` | Opened the vehicle page's floating Text widget and filled name, phone and message. The widget's Submit text grants recurring marketing communications; it also rejected the reserved `555` test phone prefix. [Screenshot](evidence/chicago-northside-toyota-20261212-dry-run-form.png) · [Report](evidence/chicago-northside-toyota-20261212-dry-run-report.json) |
-| [Toyota on Western](https://www.toyotaonwestern.com/) | `consent_required` | Filled the vehicle contact form and left its required marketing SMS checkbox unchecked. [Screenshot](evidence/toyota-on-western-20261212-dry-run-form.png) · [Report](evidence/toyota-on-western-20261212-dry-run-report.json) |
+| [Toyota on Western](https://www.toyotaonwestern.com/) | `consent_required` | Historical December 12 result before the widget fixes. The latest December 13 dry-run is `dry_run_ready`, and its live run is `confirmed`; see the new [evidence folder](evidence/toyota-on-western-impel-2026-12-13/). |
 
 Additional headed qualification runs are recorded under
 [`runs/expanded-visible-20261211`](runs/expanded-visible-20261211). Sites that
@@ -348,16 +346,16 @@ only for explicit form links or dialog-marked buttons when the pointer target is
 covered. The final seven-site dry run reached filled forms on six sites; it
 confirmed zero leads because submission was disabled.
 
-**What this means for the 7-of-10 bar:** the sample produced 7 confirmed outcomes from 10 distinct homepages. The reviewer may choose different sites, so this demonstrates the tool on the tested sample rather than guaranteeing performance on unknown domains. Dry-run readiness and `likely_submitted` are not confirmed successes.
+**What this means for the 7-of-10 bar:** the sample now has 8 confirmed outcomes from 10 distinct homepages. The reviewer may choose different sites, so this demonstrates the tool on the tested sample rather than guaranteeing performance on unknown domains. Dry-run readiness and `likely_submitted` are not confirmed successes.
 
 Two bugs found during the dry runs are fixed. First, a promo listing page was accepted as a vehicle page, so the page check now rejects listing pages. Second, a vehicle page with a "similar vehicles" carousel was rejected, so the check now uses the VIN in the URL when there is one. A third bug, where a page navigation interrupted a read, is handled by a retry.
 
 ## Known limitations
 
 - **Access varies by site and run.** Earlier headless tests encountered seven bot-protection blocks. The tool reports a detected block or challenge; it does not solve a challenge. The same site can behave differently between a headless run and a visible browser run, so results are observations rather than a guarantee for another network or session.
-- **The expanded sample used nine live-mode runs across distinct sites:** seven confirmed, one `likely_submitted`, and one `no_inquiry_form`. Toyota on Western's later headed dry run accepted its sole cookie choice but still ended `no_inquiry_form`; the CLI browser did not expose the text-entry widget. A live test can create a real lead in a dealership system and prompt follow-up, so use only authorized test data. The tool makes one attempt per site and never retries.
+- **The ten-site sample produced eight confirmed, one `likely_submitted`, and one `no_inquiry_form` result.** Toyota on Western's first headed dry run missed its SMS widget; the December 13 fix now discovers it and a single live run was confirmed. A live test can create a real lead in a dealership system and prompt follow-up, so use only authorized test data. The tool makes one attempt per site and never retries.
 - **Required fields it cannot fill block the submit.** The tool fills the fields it can classify. A required field it cannot classify, or one that needs a specific value such as a VIN, a price or a date, leaves the form blocked. The run then reports `validation_error` or `not_confirmed`.
-- **Platform coverage is limited.** The fixtures are small hand-built pages, not copies of dealer platforms. Reaching a form on the tested sites does not establish coverage of other dealership layouts.
+- **Platform coverage is limited.** The fixtures are small hand-built pages, not copies of dealer platforms. The current real-site sample covers inline/page forms, modal forms, an iframe form, and an Impel SMS widget, but it does not establish coverage of every vendor or dealership layout. See the [dated coverage matrix](docs/site-coverage-2026-12-13.md).
 - **Vehicle pages without links.** If a listing has no vehicle links, the tool tries click-through and then sitemap vehicle URLs. On Riverhead Hyundai's listing no vehicle page was found, so the run stops with `no_vehicle_detail_page`.
 - **Listing and vehicle pages are told apart by VIN and stock count.** A detail page with three or more VINs is accepted only when its URL carries that vehicle's own VIN. Otherwise a page with more than two VINs or stock numbers is treated as a listing, and the tool tries the next candidate.
 - **Confirmation is read from text and URLs.** A site that confirms only by email, or by a page the tool does not recognise, is reported as `not_confirmed`. `likely_submitted` (a 2xx or 3xx POST with the form closing) is not counted as a confirmation.
@@ -372,6 +370,7 @@ Two bugs found during the dry runs are fixed. First, a promo listing page was ac
 |---|---|---|
 | Hyundai of 110, headed live | `confirmed`; the tool observed the thank-you message and an HTTP 200 form POST. | [Run report](evidence/hyundai-of-110-live-2026-12-13/report.json), [filled form](evidence/hyundai-of-110-live-2026-12-13/form_filled.png), [after submit](evidence/hyundai-of-110-live-2026-12-13/after_submit.png) |
 | South Shore Hyundai, headed dry run | `dry_run_ready`; synthetic fields were filled and the marketing opt-in stayed unchecked. No submission was made. | [Run report](evidence/southshore-hyundai-dry-run-2026-12-13/report.json), [filled form](evidence/southshore-hyundai-dry-run-2026-12-13/form_filled.png) |
-| Toyota on Western, headed dry run | `no_inquiry_form`; the sole cookie choice was accepted and reported, but the CLI browser did not expose the text-entry widget. The generic Contact Us link was skipped because it leaves the vehicle page. | [Run report](evidence/toyota-on-western-dry-run-2026-12-13/report.json), [vehicle page](evidence/toyota-on-western-dry-run-2026-12-13/no_form.png) |
+| Toyota on Western, headed dry run | `dry_run_ready` in 28.66 seconds; the SMS form was filled, the opt-in was cleared, and Submit stayed disabled. | [Run report](evidence/toyota-on-western-impel-2026-12-13/dry-run-report.json), [filled form](evidence/toyota-on-western-impel-2026-12-13/dry-run-form-filled.png) |
+| Toyota on Western, headed live | `confirmed` in 30.33 seconds; HTTP 200 POST, form closed, and a thank-you message appeared. | [Run report](evidence/toyota-on-western-impel-2026-12-13/live-report.json), [filled form](evidence/toyota-on-western-impel-2026-12-13/live-form-filled.png), [after submit](evidence/toyota-on-western-impel-2026-12-13/live-after-submit.png) |
 
-The Hyundai of 110 confirmation message was “Shopper Assurance Hope On Wheels Thank You! An experienced Internet Manager will contact you shortly.” The saved after-submit screenshot still shows the form dialog open; the run report records the new confirmation text and the HTTP 200 POST response. The visible-browser Toyota check showed the text widget on the vehicle page, but the standalone CLI run did not discover it, so that site remains an unresolved automation limitation.
+The Hyundai of 110 confirmation message was “Shopper Assurance Hope On Wheels Thank You! An experienced Internet Manager will contact you shortly.” The saved after-submit screenshot still shows the form dialog open; the run report records the new confirmation text and the HTTP 200 POST response. The Toyota on Western follow-up resolved the earlier widget-discovery gap: the CLI now opens and fills the Impel SMS form in dry-run and records a confirmed live submission. The screenshot and report are linked in the table above.

@@ -1,0 +1,79 @@
+{
+  "homepage": "https://www.toyotaonwestern.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.toyotaonwestern.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+  "form_location": "dialog",
+  "submit_text": "Submit",
+  "confirmation": "Thank you for sharing your information. One of our team members will",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Inventory\" (score 12); 48 vehicle links, 1 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "cookie_consent",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "accepted the visible cookie notice using its sole choice \"I accept\" to continue vehicle form discovery"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "clicked \"text-entry\" (score 11), form score 15"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.toyotaonwestern.com/new/Toyota/2026-Toyota-Tacoma--f3d399a4ac182cbaa017e7e0bbc6fe7d.htm",
+      "detail": "outcome confirmed; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "full_name",
+      "label": "Full Name",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone number",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Message",
+      "action": "filled"
+    },
+    {
+      "kind": "checkbox",
+      "label": "impel-chat-field-sms_opt_in",
+      "action": "already checked with explicit marketing consent"
+    }
+  ],
+  "screenshots": [
+    "runs\\toyota-impel-sms-live-20261213\\www-toyotaonwestern-com-20261213-181355\\form_filled.png",
+    "runs\\toyota-impel-sms-live-20261213\\www-toyotaonwestern-com-20261213-181355\\after_submit.png"
+  ],
+  "run_dir": "runs\\toyota-impel-sms-live-20261213\\www-toyotaonwestern-com-20261213-181355",
+  "started_at": "2026-12-13T18:13:55",
+  "seconds": 30.33
+}

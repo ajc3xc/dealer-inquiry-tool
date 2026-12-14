@@ -570,7 +570,10 @@ def best_form(page: Page) -> Optional[Scope]:
             candidate = Scope(frame=frame, scan=scan, score=score)
             # Usable only with a submit control we would click, and the shape of a lead form. This stops a
             # newsletter sign-up (name and email, a "Sign Up" button) from being taken as the inquiry form.
-            if choose_submit(candidate) is None or not _inquiry_shaped(scan):
+            # Some real VDP widgets keep Submit disabled until required fields
+            # are filled. Discovery should still recognize that form; the live
+            # submit path re-scans after filling and still requires an enabled button.
+            if choose_submit(candidate, allow_disabled=True) is None or not _inquiry_shaped(scan):
                 continue
             best = candidate
     return best
@@ -728,7 +731,12 @@ def fill_form(
                     if accept_marketing_consent:
                         if not f["checked"]:
                             try:
-                                locator.check(timeout=4000)
+                                # Dealer widgets sometimes visually replace a
+                                # transparent checkbox with a styled label.
+                                # Force the actual checkbox state, then verify it.
+                                locator.check(timeout=4000, force=True)
+                                if not locator.is_checked():
+                                    raise RuntimeError("marketing opt-in remained unchecked")
                             except Exception as exc:
                                 report.field_action(
                                     kind,
@@ -743,7 +751,9 @@ def fill_form(
                     else:
                         if f["checked"]:
                             try:
-                                locator.uncheck(timeout=4000)
+                                locator.uncheck(timeout=4000, force=True)
+                                if locator.is_checked():
+                                    raise RuntimeError("marketing opt-in remained checked")
                                 report.field_action(kind, label, "unchecked marketing opt-in")
                             except Exception as exc:
                                 report.field_action(
@@ -823,8 +833,11 @@ def submission_guard_reason(
 
 # ------------------------------------------------------ stage 6: submit and read
 
-def choose_submit(scope: Scope) -> Optional[dict]:
-    visible = [b for b in scope.scan["submits"] if b["visible"] and not b["disabled"] and b["type"] != "reset"]
+def choose_submit(scope: Scope, *, allow_disabled: bool = False) -> Optional[dict]:
+    visible = [
+        b for b in scope.scan["submits"]
+        if b["visible"] and (allow_disabled or not b["disabled"]) and b["type"] != "reset"
+    ]
     preferred = [
         b for b in visible
         if h.SUBMIT_POSITIVE_RE.search(b["text"]) and not h.SUBMIT_NEGATIVE_RE.search(b["text"])
@@ -976,6 +989,9 @@ def _drive(
 
     accept_marketing_consent = s.accept_marketing_consent and not s.dry_run
     fill_form(scope, s.contact, report, accept_marketing_consent=accept_marketing_consent)
+    # Refresh controls after filling: dynamic widgets commonly enable Submit
+    # or replace their form markup once required fields have values.
+    scope = best_form(page) or scope
     report.screenshots.append(shot(page, run_dir, "form_filled"))
     guard_reason = submission_guard_reason(
         scope,

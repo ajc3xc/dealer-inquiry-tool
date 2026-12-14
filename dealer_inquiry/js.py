@@ -86,7 +86,11 @@ TRIGGERS = r"""
   const rankedTerm = /price|pric|quote|info|availability|email|request|ask|interested|inquir|enquir|contact|message|touch|test drive|speak|unlock|view|details/i;
   let i = 0;
   document.querySelectorAll('a, button, input[type="button"], input[type="submit"], [role="button"], [onclick]').forEach((el) => {
-    const text = ((el.getAttribute('aria-label') || el.innerText || el.value || el.title || '') + '').replace(/\s+/g, ' ').trim();
+    // Impel labels its two floating launchers identically ("chat-entry").
+    // Its explicit SMS action is a vehicle inquiry entry point even though
+    // the icon button has no useful visible text.
+    const smsTextEntry = el.tagName === 'BUTTON' && el.getAttribute('data-chat-entry') === 'sms';
+    const text = smsTextEntry ? 'text-entry' : ((el.getAttribute('aria-label') || el.innerText || el.value || el.title || '') + '').replace(/\s+/g, ' ').trim();
     if (!text || text.length > 80) return;
     const r = el.getBoundingClientRect();
     const st = getComputedStyle(el);
@@ -204,7 +208,13 @@ SCAN_SCOPES = r"""
       fieldIdx++;
     });
     const submits = [];
-    el.querySelectorAll('button, input[type="submit"], input[type="button"], [role="button"]').forEach((b) => {
+    // Some embedded chat widgets put their visible Submit button beside the
+    // form in the same dialog. Include those dialog controls with this form,
+    // but do not borrow a control that belongs to a different form.
+    const submitRoot = s.kind === 'form' ? (el.closest(dialogSel) || el) : el;
+    submitRoot.querySelectorAll('button, input[type="submit"], input[type="button"], [role="button"]').forEach((b) => {
+      const ownerForm = b.form || b.closest('form');
+      if (s.kind === 'form' && ownerForm && ownerForm !== el) return;
       if (b.hasAttribute('data-di-submit')) return;
       const text = ((b.innerText || b.value || b.getAttribute('aria-label') || '') + '').replace(/\s+/g, ' ').trim().slice(0, 80);
       b.setAttribute('data-di-submit', String(submitIdx));

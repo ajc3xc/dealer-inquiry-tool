@@ -11,6 +11,8 @@ from dealer_inquiry.pipeline import (
     Scope,
     accept_cookie_notice_if_only_choice,
     fill_form,
+    best_form,
+    choose_submit,
     open_inquiry_form,
     submission_consent_blocker,
     submission_guard_reason,
@@ -325,6 +327,64 @@ def test_text_entry_widget_opens_vehicle_specific_embedded_form(tmp_path):
         assert scope.frame.locator("input[name=phone]").input_value() == Contact().phone
         assert scope.frame.locator("textarea[name=message]").input_value() == Contact().message
         assert not page.locator("input[name=sms_opt_in]").is_checked()
+        assert not page.evaluate("Boolean(window.submitted)")
+        browser.close()
+
+
+def test_impel_sms_launcher_opens_vehicle_specific_form_without_submitting(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Tacoma.htm"
+    html = """<html><body>
+      <button aria-label='chat-entry' data-chat-entry='chat'>Open chat</button>
+      <button aria-label='chat-entry' data-chat-entry='sms'
+        onclick="document.querySelector('#impel-form').hidden=false">Open text inquiry</button>
+      <div id='impel-form' role='dialog' hidden>
+        <h2>Get in Touch via Text</h2>
+        <form onsubmit="window.submitted=true; return false">
+          <label>Full Name <input id='impel-chat-field-name' name='full_name'></label>
+          <label>Phone number <input id='impel-chat-field-phone_number' name='phone' type='tel'></label>
+          <label>Message <textarea id='impel-chat-field-message' name='message'></textarea></label>
+          <label><input id='impel-chat-field-sms_opt_in' name='sms_opt_in' type='checkbox' checked
+            style='opacity:0; width:1px; height:1px; position:absolute'>
+            By submitting, you agree to receive text messages from our AI-powered service.</label>
+        </form>
+        <button id='external-submit' type='button' disabled>Submit</button>
+        <script>
+          const form = document.querySelector('#impel-form form');
+          const submit = document.querySelector('#external-submit');
+          form.addEventListener('input', () => {
+            submit.disabled = !form.querySelector('[name=full_name]').value ||
+              !form.querySelector('[name=phone]').value || !form.querySelector('[name=message]').value;
+          });
+          submit.addEventListener('click', () => { window.submitted = true; });
+        </script>
+      </div>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=html, content_type="text/html"))
+        page.goto(vehicle_url)
+
+        triggers = page.evaluate(js.TRIGGERS)
+        ranked = heuristics.rank_triggers(triggers, "https://dealer.example/")
+        assert len(ranked) == 1
+        assert ranked[0][0] == 11 and ranked[0][2] == "text-entry"
+
+        report = Report(homepage="https://dealer.example/", dry_run=True)
+        settings = Settings(out_dir=tmp_path, dry_run=True)
+        scope = open_inquiry_form(page, "https://dealer.example/", settings, Budget(20), report)
+        assert scope is not None
+        assert page.url == vehicle_url
+        assert 'clicked "text-entry"' in report.stages[-1].detail
+        fill_form(scope, Contact(), report, accept_marketing_consent=False)
+        assert scope.frame.locator("input[name=full_name]").input_value() == "Test Lead"
+        assert scope.frame.locator("input[name=phone]").input_value() == Contact().phone
+        assert scope.frame.locator("textarea[name=message]").input_value() == Contact().message
+        assert not page.locator("input[name=sms_opt_in]").is_checked()
+        scope = best_form(page) or scope
+        submit = choose_submit(scope)
+        assert submit is not None and submit["text"] == "Submit"
+        assert page.locator("#external-submit").is_enabled()
         assert not page.evaluate("Boolean(window.submitted)")
         browser.close()
 
