@@ -85,6 +85,8 @@ The suite covers click-through navigation, vehicle selection, inline/modal/ifram
 
 **Recorded results:** the latest offline run passed 166 tests. In a separate self-selected live cohort of ten dealerships, the CLI reported eight confirmed submissions, one not confirmed, and one bot-protection block. Reviewing the saved after-submit evidence showed that the unconfirmed case had displayed an inline confirmation that the detector missed. A regression fix now checks for new confirmation text inside the inquiry form; the updated check is covered by the offline suite. A later live check of the blocked site could not reach its homepage because DNS resolution failed, so the fix has not been confirmed live there. The evidence supports nine confirmations in that cohort, not ten; the remaining site was blocked. This sample is not the evaluator's set and does not guarantee a result on unknown sites.
 
+**Current CLI smoke check:** the README's example homepage completed a headless `--dry-run` through the normal `pixi run inquiry` command, reached `dry_run_ready`, and saved a filled-form screenshot. It stopped before Submit; no lead was created.
+
 ## Limitations
 
 - Dealer websites and their embedded widgets vary. Custom multi-step forms, closed Shadow DOM, login walls, and fields requiring special values may stop a run.
