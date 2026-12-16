@@ -1,0 +1,7 @@
+homepage,outcome,inventory_url,vehicle_url,form_location,submit_text,confirmation,error,seconds,run_dir
+https://www.sporthonda.com/,blocked_bot_protection,,,,,,Access denied by EdgeSuite (HTTP 403),9.34,runs\broad-network-dry-20261216\www-sporthonda-com-20261216-022808
+https://www.mechanicsvillehonda.com/,blocked_bot_protection,,,,,,Access denied by EdgeSuite (HTTP 403),12.5,runs\broad-network-dry-20261216\www-mechanicsvillehonda-com-20261216-022808
+https://www.pohankahonda.com/,blocked_bot_protection,,,,,,Bot-protection page detected (HTTP 403),7.45,runs\broad-network-dry-20261216\www-pohankahonda-com-20261216-022823
+https://www.karmawestfield.com/,blocked_bot_protection,,,,,,Access denied by EdgeSuite (HTTP 403),7.14,runs\broad-network-dry-20261216\www-karmawestfield-com-20261216-022824
+https://www.teamhonda.com/,dry_run_ready,https://www.teamhonda.com/searchnew.aspx,https://www.teamhonda.com/new-Baton+Rouge-2027-Honda-HR+V-LX-3CZRZ1H3XVM721345,dialog,,,,43.62,runs\broad-network-dry-20261216\www-teamhonda-com-20261216-022834
+https://www.sunriseford.com/,blocked_bot_protection,,,,,,Access denied by EdgeSuite (HTTP 403),12.8,runs\broad-network-dry-20261216\www-sunriseford-com-20261216-022835

@@ -1,0 +1,95 @@
+{
+  "homepage": "https://www.sunriseford.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.sunrisefordfontana.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+  "form_location": "dialog",
+  "submit_text": "Submit",
+  "confirmation": "we have received your information",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.sunriseford.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": false,
+      "url": "https://www.sunriseford.com/new-inventory/ford-f-250-for-sale-fontana-ca.htm",
+      "detail": "sitemap https://www.sunriseford.com/new-inventory/ford-f-250-for-sale-fontana-ca.htm: https://www.sunriseford.com/new-inventory/ford-f-250-for-sale-fontana-ca.htm: 0 vehicle links"
+    },
+    {
+      "name": "open_dealer_location",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/",
+      "detail": "followed group location link"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new-inventory/index.htm",
+      "detail": "nav link \"Shop New Vehicles\" (score 12); 27 vehicle links, 3 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+      "detail": "clicked \"Confirm Availability\" (score 9), form score 15"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+      "detail": "outcome confirmed; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "Postal Code*",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\sunrise-location-live-2026-12-16\\www-sunriseford-com-20261216-030810\\form_filled.png",
+    "runs\\sunrise-location-live-2026-12-16\\www-sunriseford-com-20261216-030810\\after_submit.png"
+  ],
+  "run_dir": "runs\\sunrise-location-live-2026-12-16\\www-sunriseford-com-20261216-030810",
+  "started_at": "2026-12-16T03:08:10",
+  "seconds": 129.55
+}

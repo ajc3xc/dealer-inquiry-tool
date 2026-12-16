@@ -1,0 +1,83 @@
+{
+  "homepage": "https://www.sftoyota.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.sftoyota.com/searchnew.aspx",
+  "vehicle_url": "https://www.sftoyota.com/new-San+Francisco-2027-Toyota-Corolla+LE-+-JTDB4MEE8V3055102",
+  "form_location": "dialog",
+  "submit_text": "GET QUOTE",
+  "confirmation": "will contact you",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.sftoyota.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.sftoyota.com/searchnew.aspx",
+      "detail": "clicked nav link \"New Vehicles\" (score 12); 63 vehicle links, 49 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.sftoyota.com/new-San+Francisco-2027-Toyota-Corolla+LE-+-JTDB4MEE8V3055102",
+      "detail": "clicked vehicle link \"\" (score 13)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.sftoyota.com/new-San+Francisco-2027-Toyota-Corolla+LE-+-JTDB4MEE8V3055102",
+      "detail": "clicked \"GET TODAY'S PRICE\" (score 10), form score 14"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.sftoyota.com/new-San+Francisco-2027-Toyota-Corolla+LE-+-JTDB4MEE8V3055102",
+      "detail": "outcome confirmed; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "*First Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "*Last Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "*Email:",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "*Phone:",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments:",
+      "action": "filled"
+    },
+    {
+      "kind": "checkbox",
+      "label": "By clicking this box, I agree to receive in-person or automated telemarketing ca",
+      "action": "checked with explicit marketing consent"
+    }
+  ],
+  "screenshots": [
+    "runs\\broad-sftoyota-live-20261216\\www-sftoyota-com-20261216-023213\\form_filled.png",
+    "runs\\broad-sftoyota-live-20261216\\www-sftoyota-com-20261216-023213\\after_submit.png"
+  ],
+  "run_dir": "runs\\broad-sftoyota-live-20261216\\www-sftoyota-com-20261216-023213",
+  "started_at": "2026-12-16T02:32:13",
+  "seconds": 69.55
+}

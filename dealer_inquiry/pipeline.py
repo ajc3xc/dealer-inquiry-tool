@@ -924,8 +924,12 @@ def submit_and_confirm(page: Page, scope: Scope, s: Settings, report: Report, ru
             post_status=status,
             form_gone=form_gone,
         )
-        if new_success or url_confirmed:
-            report.confirmation = h.first_snippet(texts, h.SUCCESS_RE)
+        if new_success:
+            # Report the new claim that triggered confirmation, not an earlier
+            # matching phrase elsewhere on the page.
+            report.confirmation = sorted(new_success)[0]
+        elif url_confirmed:
+            report.confirmation = page.url
         if new_error:
             report.error_text = h.first_snippet(texts, h.ERROR_RE)
         report.stage("submit", outcome == "confirmed", page.url,
@@ -962,7 +966,23 @@ def _drive(
     report.stage("load_homepage", True, base, detail)
     close_overlays(page)
 
+    location_links = h.dealer_location_links(safe_eval(page, js.LINKS) or [], base)
     inventory = find_new_inventory(page, base, s, budget, report)
+    if inventory is None:
+        # A dealer group can present a landing page whose individual storefronts
+        # have their own domains. Only follow an explicit location selector.
+        for location in location_links:
+            budget.check()
+            ok, detail = load(page, location, s.page_timeout_ms)
+            if not ok or not h.same_site(page.url, location):
+                report.stage("open_dealer_location", False, location, detail if not ok else "redirect left location site")
+                continue
+            base = page.url
+            report.stage("open_dealer_location", True, base, "followed group location link")
+            close_overlays(page)
+            inventory = find_new_inventory(page, base, s, budget, report)
+            if inventory:
+                break
     if inventory is None:
         report.outcome = "no_new_inventory_page"
         report.screenshots.append(shot(page, run_dir, "no_inventory"))

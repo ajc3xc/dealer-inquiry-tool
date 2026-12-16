@@ -32,6 +32,24 @@ def test_other_links_are_rejected(text, href):
     assert h.score_inventory_link(text, href) < h.INVENTORY_LINK_MIN
 
 
+def test_inquiry_triggers_reject_executable_javascript_urls():
+    trigger = {"idx": 1, "text": "Get today's price", "tag": "a", "visible": True}
+    for href in ["javascript:alert(1)", "javascript:void(alert(1))", "javascript:void(0);alert(1)"]:
+        assert h.rank_triggers([{**trigger, "href": href}], "https://dealer.example/") == []
+
+
+@pytest.mark.parametrize("text", ["Get Sport MVP Price", "Get Your Best Price", "Get Dealer Price"])
+def test_branded_price_button_is_an_inquiry_candidate(text):
+    trigger = {"idx": 1, "text": text, "tag": "button", "visible": True}
+    assert h.rank_triggers([trigger], "https://dealer.example/")
+
+
+@pytest.mark.parametrize("text", ["Get Trade In Price", "Get Finance Price", "Get Service Price", "Get A Very Long Dealer Branded Price"])
+def test_branded_price_trigger_still_rejects_unrelated_and_excessive_labels(text):
+    trigger = {"idx": 1, "text": text, "tag": "button", "visible": True}
+    assert not h.rank_triggers([trigger], "https://dealer.example/")
+
+
 def test_rank_inventory_links_skips_other_sites_and_root():
     links = [
         {"href": "https://elsewhere.com/new-inventory/", "text": "New Inventory"},

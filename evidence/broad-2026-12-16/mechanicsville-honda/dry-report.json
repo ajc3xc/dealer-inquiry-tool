@@ -1,0 +1,93 @@
+{
+  "homepage": "https://www.mechanicsvillehonda.com/",
+  "dry_run": true,
+  "outcome": "consent_required",
+  "inventory_url": "https://www.mechanicsvillehonda.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+  "form_location": "dialog",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "Submission skipped because marketing opt-in or Terms acceptance could not be safely set: By submitting this form I understand that Mechanicsville Honda may contact me wi.",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Vehicles\" (score 12); 35 vehicle links, 4 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+      "detail": "clicked \"I'M INTERESTED\" (score 8), form score 16"
+    },
+    {
+      "name": "submit",
+      "ok": false,
+      "url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+      "detail": "skipped: marketing opt-in or Terms acceptance could not be safely set: By submitting this form I understand that Mechanicsville Honda may contact me wi"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 2 non-read HTTP request(s) after inquiry form discovery; service workers disabled"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "Zip Code*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    },
+    {
+      "kind": "checkbox",
+      "label": "By submitting this form I understand that Mechanicsville Honda may contact me wi",
+      "action": "blocked: required marketing opt-in left unchecked"
+    }
+  ],
+  "screenshots": [
+    "runs\\broad-headed-dry-20261216\\www-mechanicsvillehonda-com-20261216-024034\\form_filled.png"
+  ],
+  "run_dir": "runs\\broad-headed-dry-20261216\\www-mechanicsvillehonda-com-20261216-024034",
+  "started_at": "2026-12-16T02:40:34",
+  "seconds": 42.36
+}

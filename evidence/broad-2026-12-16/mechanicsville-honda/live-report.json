@@ -1,0 +1,88 @@
+{
+  "homepage": "https://www.mechanicsvillehonda.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.mechanicsvillehonda.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+  "form_location": "dialog",
+  "submit_text": "SUBMIT",
+  "confirmation": "we have received your information",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Vehicles\" (score 12); 35 vehicle links, 4 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+      "detail": "clicked \"I'M INTERESTED\" (score 8), form score 16"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.mechanicsvillehonda.com/new/Honda/2027-Honda-HR-V-13417d51ac183210c430dfaa22876cbe.htm",
+      "detail": "outcome confirmed; POST status 204; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "Zip Code*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    },
+    {
+      "kind": "checkbox",
+      "label": "By submitting this form I understand that Mechanicsville Honda may contact me wi",
+      "action": "checked with explicit marketing consent"
+    }
+  ],
+  "screenshots": [
+    "runs\\mechanicsville-live-2026-12-16\\www-mechanicsvillehonda-com-20261216-032542\\form_filled.png",
+    "runs\\mechanicsville-live-2026-12-16\\www-mechanicsvillehonda-com-20261216-032542\\after_submit.png"
+  ],
+  "run_dir": "runs\\mechanicsville-live-2026-12-16\\www-mechanicsvillehonda-com-20261216-032542",
+  "started_at": "2026-12-16T03:25:42",
+  "seconds": 36.67
+}

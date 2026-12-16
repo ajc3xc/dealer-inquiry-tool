@@ -1,0 +1,73 @@
+{
+  "homepage": "https://www.socalchevy.com/",
+  "dry_run": false,
+  "outcome": "not_confirmed",
+  "inventory_url": "https://www.socalchevy.com/inventory/new/?near=92530",
+  "vehicle_url": "https://www.socalchevy.com/inventory/new-2026-chevrolet-trax-ls-kl77lfep6tc260272/",
+  "form_location": "page",
+  "submit_text": "QUICK QUOTE",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.socalchevy.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.socalchevy.com/inventory/new/?near=92530",
+      "detail": "clicked nav link \"NEW INVENTORY\" (score 12); 50 vehicle links, 0 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.socalchevy.com/inventory/new-2026-chevrolet-trax-ls-kl77lfep6tc260272/",
+      "detail": "clicked vehicle link \"\" (score 15)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.socalchevy.com/inventory/new-2026-chevrolet-trax-ls-kl77lfep6tc260272/",
+      "detail": "form already on page (score 10)"
+    },
+    {
+      "name": "submit",
+      "ok": false,
+      "url": "https://www.socalchevy.com/inventory/new-2026-chevrolet-trax-ls-kl77lfep6tc260272/",
+      "detail": "outcome not_confirmed; POST status 200; form closed False"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email Address*",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\broad-fox-live-20261216\\www-socalchevy-com-20261216-022633\\form_filled.png",
+    "runs\\broad-fox-live-20261216\\www-socalchevy-com-20261216-022633\\after_submit.png"
+  ],
+  "run_dir": "runs\\broad-fox-live-20261216\\www-socalchevy-com-20261216-022633",
+  "started_at": "2026-12-16T02:26:33",
+  "seconds": 52.92
+}

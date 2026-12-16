@@ -20,13 +20,14 @@ from dealer_inquiry.pipeline import (
 
 
 @pytest.mark.parametrize("form_tag", ["form", "div"])
-def test_delayed_embedded_widget_form_is_opened_and_filled_without_submit(tmp_path, form_tag):
+@pytest.mark.parametrize("reject_text", ["Deny targeting cookies", "Deny marketing cookies"])
+def test_delayed_embedded_widget_form_is_opened_and_filled_without_submit(tmp_path, form_tag, reject_text):
     homepage = "https://dealer.example/vehicle"
     widget = "https://widget.example/vehicle"
     html = """<html><body><script>
       setTimeout(() => {
         const consent = document.createElement('button');
-        consent.textContent = 'Deny targeting cookies';
+        consent.textContent = 'REJECT_TEXT';
         consent.onclick = () => {
           consent.remove();
           setTimeout(() => {
@@ -37,7 +38,7 @@ def test_delayed_embedded_widget_form_is_opened_and_filled_without_submit(tmp_pa
         };
         document.body.appendChild(consent);
       }, 400);
-    </script></body></html>"""
+    </script></body></html>""".replace("REJECT_TEXT", reject_text)
     frame_html = """<html><body>
       <a href='/vehicle?form=lead' aria-label='Open Unlock Price &amp; Speak with Expert form'
          onclick="event.preventDefault(); setTimeout(() => document.querySelector('#lead').style.display='block', 600)">Details</a>
@@ -386,6 +387,89 @@ def test_impel_sms_launcher_opens_vehicle_specific_form_without_submitting(tmp_p
         assert submit is not None and submit["text"] == "Submit"
         assert page.locator("#external-submit").is_enabled()
         assert not page.evaluate("Boolean(window.submitted)")
+        browser.close()
+
+
+def test_open_shadow_dom_inquiry_widget_is_discovered_and_filled_without_submit(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Corolla.htm"
+    html = """<html><body>
+      <dealer-lead-widget id="lead-widget"></dealer-lead-widget>
+      <script>
+        const host = document.querySelector('#lead-widget');
+        const root = host.attachShadow({mode: 'open'});
+        root.innerHTML = `
+          <button id="open">Request information</button>
+          <section id="dialog" role="dialog" hidden>
+            <h2>Get information about this vehicle</h2>
+            <form onsubmit="window.leadSubmitted=true; return false">
+              <label for="lead-name">Name</label>
+              <input id="lead-name" name="full_name" autocomplete="name">
+              <label for="lead-email">Email</label>
+              <input id="lead-email" name="email" type="email" autocomplete="email">
+              <label for="lead-message">Message</label>
+              <textarea id="lead-message" name="message"></textarea>
+              <button type="submit">Send Request</button>
+            </form>
+          </section>`;
+        root.querySelector('#open').addEventListener('click', () => {
+          root.querySelector('#dialog').hidden = false;
+        });
+      </script>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=html, content_type="text/html"))
+        page.goto(vehicle_url)
+
+        triggers = page.evaluate(js.TRIGGERS)
+        ranked = heuristics.rank_triggers(triggers, "https://dealer.example/")
+        assert len(ranked) == 1
+
+        report = Report(homepage="https://dealer.example/", dry_run=True)
+        settings = Settings(out_dir=tmp_path, dry_run=True)
+        scope = open_inquiry_form(page, "https://dealer.example/", settings, Budget(20), report)
+        assert scope is not None
+        assert page.url == vehicle_url
+        assert 'clicked "Request information"' in report.stages[-1].detail
+        fill_form(scope, Contact(), report, accept_marketing_consent=False)
+
+        assert scope.frame.locator("input[name=full_name]").input_value() == "Test Lead"
+        assert scope.frame.locator("input[name=email]").input_value() == Contact().email
+        assert scope.frame.locator("textarea[name=message]").input_value() == Contact().message
+        rescanned = best_form(page)
+        assert rescanned is not None
+        submit = choose_submit(rescanned)
+        assert submit is not None and submit["text"] == "Send Request"
+        assert page.evaluate("Boolean(window.leadSubmitted)") is False
+        browser.close()
+
+
+def test_inert_javascript_anchor_opens_vehicle_inquiry_without_submitting(tmp_path):
+    vehicle_url = "https://dealer.example/new/Toyota/2026-Corolla.htm"
+    html = """<html><body>
+      <a role="button" href="javascript:void(0);"
+         onclick="document.querySelector('#lead').style.display='block'">GET TODAY'S PRICE</a>
+      <form id="lead" role="dialog" style="display:none"
+            onsubmit="event.preventDefault();window.submitted=true">
+        <h2>Get a price for this vehicle</h2>
+        <label>First name <input name="first_name"></label>
+        <label>Last name <input name="last_name"></label>
+        <label>Email <input name="email" type="email"></label>
+        <button type="submit">Get quote</button>
+      </form>
+    </body></html>"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route(vehicle_url, lambda route: route.fulfill(body=html, content_type="text/html"))
+        page.goto(vehicle_url)
+        report = Report(homepage="https://dealer.example/", dry_run=True)
+        scope = open_inquiry_form(page, "https://dealer.example/", Settings(out_dir=tmp_path, dry_run=True), Budget(20), report)
+        assert scope is not None
+        fill_form(scope, Contact(), report)
+        assert page.locator('input[name="email"]').input_value() == Contact().email
+        assert page.evaluate("Boolean(window.submitted)") is False
         browser.close()
 
 

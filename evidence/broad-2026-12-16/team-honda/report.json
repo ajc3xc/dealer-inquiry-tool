@@ -1,0 +1,88 @@
+{
+  "homepage": "https://www.teamhonda.com/",
+  "dry_run": false,
+  "outcome": "likely_submitted",
+  "inventory_url": "https://www.teamhonda.com/searchnew.aspx",
+  "vehicle_url": "https://www.teamhonda.com/new-Baton+Rouge-2027-Honda-HR+V-LX-3CZRZ1H3XVM721345",
+  "form_location": "dialog",
+  "submit_text": "SUBMIT",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.teamhonda.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.teamhonda.com/searchnew.aspx",
+      "detail": "clicked nav link \"New\" (score 8); 34 vehicle links, 26 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.teamhonda.com/new-Baton+Rouge-2027-Honda-HR+V-LX-3CZRZ1H3XVM721345",
+      "detail": "clicked vehicle link \"\" (score 13)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.teamhonda.com/new-Baton+Rouge-2027-Honda-HR+V-LX-3CZRZ1H3XVM721345",
+      "detail": "clicked \"Confirm Availability\" (score 9), form score 14"
+    },
+    {
+      "name": "submit",
+      "ok": false,
+      "url": "https://www.teamhonda.com/new-Baton+Rouge-2027-Honda-HR+V-LX-3CZRZ1H3XVM721345",
+      "detail": "outcome likely_submitted; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "*First Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "*Last Name:",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "*Email:",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "*Phone:",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "*Zip Code",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments:",
+      "action": "filled"
+    },
+    {
+      "kind": "checkbox",
+      "label": "By clicking this box, I agree to receive in-person or automated telemarketing ca",
+      "action": "checked with explicit marketing consent"
+    }
+  ],
+  "screenshots": [
+    "runs\\broad-teamhonda-live-20261216\\www-teamhonda-com-20261216-022931\\form_filled.png",
+    "runs\\broad-teamhonda-live-20261216\\www-teamhonda-com-20261216-022931\\after_submit.png"
+  ],
+  "run_dir": "runs\\broad-teamhonda-live-20261216\\www-teamhonda-com-20261216-022931",
+  "started_at": "2026-12-16T02:29:31",
+  "seconds": 59.23
+}

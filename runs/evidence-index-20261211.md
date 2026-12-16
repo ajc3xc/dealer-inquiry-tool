@@ -1,8 +1,8 @@
 # Dealership inquiry evidence — December 11, 2026
 
-This self-selected 10-homepage sample produced **7 confirmed outcomes**. Nine sites ran in live mode; Toyota on Western was a headed dry-run safety stop because its form required marketing SMS opt-in. `confirmed` is the only result counted as success.
+At publication, the CLI reported **7 confirmed outcomes** from nine live attempts; Toyota on Western was a headed dry-run safety stop because its form required marketing SMS opt-in. A retrospective evidence review on December 16 found that the Shop Empire report matched “No, Thank You” on a coupon popup while the inquiry form remained open, so this index supports **6** of its originally reported confirmations. Toyota on Western was later submitted once and confirmed in the [December 13 evidence folder](../evidence/toyota-on-western-impel-2026-12-13/), bringing the ten-homepage sample to **7 substantiated confirmations out of 10**. `confirmed` is the only result counted as success.
 
-## Confirmed submissions
+## Submissions originally reported as confirmed
 
 | Dealership | Form screenshot | Confirmation screenshot | Report |
 |---|---|---|---|
@@ -11,7 +11,7 @@ This self-selected 10-homepage sample produced **7 confirmed outcomes**. Nine si
 | Lute Riley Honda | [form_filled.png](live-approved-20261211/www-luterileyhonda-com-20261211-181456/form_filled.png) | [after_submit.png](live-approved-20261211/www-luterileyhonda-com-20261211-181456/after_submit.png) | [report.json](live-approved-20261211/www-luterileyhonda-com-20261211-181456/report.json) |
 | Eastside Subaru | [form_filled.png](live-approved-20261211/www-eastsidesubaru-com-20261211-181609/form_filled.png) | [after_submit.png](live-approved-20261211/www-eastsidesubaru-com-20261211-181609/after_submit.png) | [report.json](live-approved-20261211/www-eastsidesubaru-com-20261211-181609/report.json) |
 | Hyundai of 110 | [form_filled.png](live-approved-20261211/www-hyundaiof110-com-20261211-181709/form_filled.png) | [after_submit.png](live-approved-20261211/www-hyundaiof110-com-20261211-181709/after_submit.png) | [report.json](live-approved-20261211/www-hyundaiof110-com-20261211-181709/report.json) |
-| Shop Empire Hyundai of New Rochelle | [form_filled.png](live-approved-20261211/www-shopempirehyundaiofnewrochelle-com-20261211-181929/form_filled.png) | [after_submit.png](live-approved-20261211/www-shopempirehyundaiofnewrochelle-com-20261211-181929/after_submit.png) | [report.json](live-approved-20261211/www-shopempirehyundaiofnewrochelle-com-20261211-181929/report.json) |
+| Shop Empire Hyundai of New Rochelle — **not substantiated:** the “No, Thank You” text was coupon-popup copy; the inquiry form remained open. | [form_filled.png](live-approved-20261211/www-shopempirehyundaiofnewrochelle-com-20261211-181929/form_filled.png) | [after_submit.png](live-approved-20261211/www-shopempirehyundaiofnewrochelle-com-20261211-181929/after_submit.png) | [report.json](live-approved-20261211/www-shopempirehyundaiofnewrochelle-com-20261211-181929/report.json) |
 | Ed Napleton Honda | [form_filled.png](live-approved-20261211/www-ednapletonhonda-com-20261211-184541/form_filled.png) | [after_submit.png](live-approved-20261211/www-ednapletonhonda-com-20261211-184541/after_submit.png) | [report.json](live-approved-20261211/www-ednapletonhonda-com-20261211-184541/report.json) |
 
 ## Other outcomes in the sample

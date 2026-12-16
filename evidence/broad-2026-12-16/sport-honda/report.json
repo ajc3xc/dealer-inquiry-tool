@@ -1,0 +1,78 @@
+{
+  "homepage": "https://www.sporthonda.com/",
+  "dry_run": false,
+  "outcome": "confirmed",
+  "inventory_url": "https://www.sporthonda.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.sporthonda.com/new/Honda/2027-Honda-HR-V-40fa5967ac1823476a7eab3ff2e79898.htm",
+  "form_location": "dialog",
+  "submit_text": "Submit",
+  "confirmation": "we have received your information",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.sporthonda.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.sporthonda.com/new-inventory/index.htm",
+      "detail": "clicked nav link \"New Inventory\" (score 12); 20 vehicle links, 4 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.sporthonda.com/new/Honda/2027-Honda-HR-V-40fa5967ac1823476a7eab3ff2e79898.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.sporthonda.com/new/Honda/2027-Honda-HR-V-40fa5967ac1823476a7eab3ff2e79898.htm",
+      "detail": "clicked \"Get Sport MVP Price\" (score 9), form score 16"
+    },
+    {
+      "name": "submit",
+      "ok": true,
+      "url": "https://www.sporthonda.com/new/Honda/2027-Honda-HR-V-40fa5967ac1823476a7eab3ff2e79898.htm",
+      "detail": "outcome confirmed; POST status 200; form closed True"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\broad-sport-live-2026-12-16\\www-sporthonda-com-20261216-025731\\form_filled.png",
+    "runs\\broad-sport-live-2026-12-16\\www-sporthonda-com-20261216-025731\\after_submit.png"
+  ],
+  "run_dir": "runs\\broad-sport-live-2026-12-16\\www-sporthonda-com-20261216-025731",
+  "started_at": "2026-12-16T02:57:31",
+  "seconds": 102.31
+}

@@ -64,13 +64,26 @@ JSON_LD_URLS = r"""
 # Clickable elements in a document or frame. Marks each with data-di-trigger.
 TRIGGERS = r"""
 () => {
-  document.querySelectorAll('[data-di-trigger]').forEach((e) => e.removeAttribute('data-di-trigger'));
+  const deepQuery = (root, selector) => {
+    const found = [];
+    const visit = (node) => {
+      if (!node || !node.querySelectorAll) return;
+      found.push(...node.querySelectorAll(selector));
+      for (const host of node.querySelectorAll('*')) {
+        if (host.shadowRoot) visit(host.shadowRoot);
+      }
+      if (node.shadowRoot) visit(node.shadowRoot);
+    };
+    visit(root);
+    return found;
+  };
+  deepQuery(document, '[data-di-trigger]').forEach((e) => e.removeAttribute('data-di-trigger'));
   const out = [];
   const fieldCache = new WeakMap();
   const hasEditableField = (parent) => {
     if (fieldCache.has(parent)) return fieldCache.get(parent);
     let found = false;
-    for (const f of parent.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=search]), textarea, select')) {
+    for (const f of deepQuery(parent, 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=search]), textarea, select')) {
       const b = f.getBoundingClientRect();
       const hint = [f.name, f.id, f.placeholder, f.getAttribute('aria-label'), f.closest('label')?.innerText].join(' ');
       if (b.width > 0 && b.height > 0 && !f.disabled && !f.readOnly && !/search/i.test(hint)) {
@@ -85,7 +98,7 @@ TRIGGERS = r"""
   // these terms. Avoid expensive proximity queries for unrelated page links.
   const rankedTerm = /price|pric|quote|info|availability|email|request|ask|interested|inquir|enquir|contact|message|touch|test drive|speak|unlock|view|details/i;
   let i = 0;
-  document.querySelectorAll('a, button, input[type="button"], input[type="submit"], [role="button"], [onclick]').forEach((el) => {
+  deepQuery(document, 'a, button, input[type="button"], input[type="submit"], [role="button"], [onclick]').forEach((el) => {
     // Impel labels its two floating launchers identically ("chat-entry").
     // Its explicit SMS action is a vehicle inquiry entry point even though
     // the icon button has no useful visible text.
@@ -116,6 +129,19 @@ TRIGGERS = r"""
 # data-di-scope, each control with data-di-field, and each button with data-di-submit.
 SCAN_SCOPES = r"""
 (maxScopes) => {
+  const deepQuery = (root, selector) => {
+    const found = [];
+    const visit = (node) => {
+      if (!node || !node.querySelectorAll) return;
+      found.push(...node.querySelectorAll(selector));
+      for (const host of node.querySelectorAll('*')) {
+        if (host.shadowRoot) visit(host.shadowRoot);
+      }
+      if (node.shadowRoot) visit(node.shadowRoot);
+    };
+    visit(root);
+    return found;
+  };
   const isVisible = (e) => {
     const r = e.getBoundingClientRect();
     const st = getComputedStyle(e);
@@ -123,7 +149,7 @@ SCAN_SCOPES = r"""
            r.right > -1000 && r.bottom > -1000;
   };
   ['data-di-scope', 'data-di-field', 'data-di-submit'].forEach((name) => {
-    document.querySelectorAll('[' + name + ']').forEach((e) => e.removeAttribute(name));
+    deepQuery(document, '[' + name + ']').forEach((e) => e.removeAttribute(name));
   });
   const dialogSel = '[role="dialog"], [aria-modal="true"], .modal, [class*="modal"]';
   const scopes = [];
@@ -132,8 +158,8 @@ SCAN_SCOPES = r"""
     el.setAttribute('data-di-scope', String(scopes.length));
     scopes.push({ el: el, kind: kind });
   };
-  document.querySelectorAll('form').forEach((f) => add(f, 'form'));
-  document.querySelectorAll('input, textarea').forEach((inp) => {
+  deepQuery(document, 'form').forEach((f) => add(f, 'form'));
+  deepQuery(document, 'input, textarea').forEach((inp) => {
     if (inp.closest('form')) return;
     const t = (inp.type || '').toLowerCase();
     if (t === 'hidden' || t === 'password' || t === 'checkbox' || t === 'radio') return;
@@ -142,9 +168,9 @@ SCAN_SCOPES = r"""
     let c = inp;
     for (let up = 0; up < 10 && c.parentElement && c.parentElement !== document.body; up++) {
       c = c.parentElement;
-      const n = c.querySelectorAll('input:not([type=hidden]), select, textarea').length;
+      const n = deepQuery(c, 'input:not([type=hidden]), select, textarea').length;
       // A field group alone may omit the action button in a sibling container.
-      if (n >= 2 && n <= 15 && c.querySelector('button, input[type=submit], [role=button]')) break;
+      if (n >= 2 && n <= 15 && deepQuery(c, 'button, input[type=submit], [role=button]').length) break;
     }
     add(c, 'container');
   });
@@ -152,15 +178,16 @@ SCAN_SCOPES = r"""
   let fieldIdx = 0;
   let submitIdx = 0;
   const labelText = (inp) => {
+    const root = inp.getRootNode();
     if (inp.id) {
-      const l = document.querySelector('label[for="' + CSS.escape(inp.id) + '"]');
+      const l = root.querySelector('label[for="' + CSS.escape(inp.id) + '"]');
       if (l && l.innerText.trim()) return l.innerText.trim().slice(0, 120);
     }
     const wrap = inp.closest('label');
     if (wrap && wrap.innerText.trim()) return wrap.innerText.trim().slice(0, 120);
     const lb = inp.getAttribute('aria-labelledby');
     if (lb) {
-      const t = document.getElementById(lb);
+      const t = root.getElementById ? root.getElementById(lb) : root.querySelector('#' + CSS.escape(lb));
       if (t && t.innerText.trim()) return t.innerText.trim().slice(0, 120);
     }
     let prev = inp.previousElementSibling;
@@ -179,7 +206,7 @@ SCAN_SCOPES = r"""
   return scopes.map((s, si) => {
     const el = s.el;
     const fields = [];
-    el.querySelectorAll('input, select, textarea').forEach((inp) => {
+    deepQuery(el, 'input, select, textarea').forEach((inp) => {
       if (inp.hasAttribute('data-di-field')) return;
       const r = inp.getBoundingClientRect();
       const offscreen = r.right < -200 || r.bottom < -200 || r.left > window.innerWidth + 2000;
@@ -212,7 +239,7 @@ SCAN_SCOPES = r"""
     // form in the same dialog. Include those dialog controls with this form,
     // but do not borrow a control that belongs to a different form.
     const submitRoot = s.kind === 'form' ? (el.closest(dialogSel) || el) : el;
-    submitRoot.querySelectorAll('button, input[type="submit"], input[type="button"], [role="button"]').forEach((b) => {
+    deepQuery(submitRoot, 'button, input[type="submit"], input[type="button"], [role="button"]').forEach((b) => {
       const ownerForm = b.form || b.closest('form');
       if (s.kind === 'form' && ownerForm && ownerForm !== el) return;
       if (b.hasAttribute('data-di-submit')) return;
@@ -239,7 +266,20 @@ SCAN_SCOPES = r"""
 # Is the scope element hidden or gone? Used after submit to see whether the form closed.
 SCOPE_HIDDEN = r"""
 (i) => {
-  const el = document.querySelector('[data-di-scope="' + i + '"]');
+  const deepQuery = (root, selector) => {
+    const found = [];
+    const visit = (node) => {
+      if (!node || !node.querySelectorAll) return;
+      found.push(...node.querySelectorAll(selector));
+      for (const host of node.querySelectorAll('*')) {
+        if (host.shadowRoot) visit(host.shadowRoot);
+      }
+      if (node.shadowRoot) visit(node.shadowRoot);
+    };
+    visit(root);
+    return found;
+  };
+  const el = deepQuery(document, '[data-di-scope="' + i + '"]')[0];
   if (!el) return true;
   const r = el.getBoundingClientRect();
   const st = getComputedStyle(el);
@@ -252,7 +292,20 @@ SCOPE_HIDDEN = r"""
 # may be a Share, Subscribe or Apply control.
 SUBMIT_FALLBACK = r"""
 (i) => {
-  const el = document.querySelector('[data-di-scope="' + i + '"]');
+  const deepQuery = (root, selector) => {
+    const found = [];
+    const visit = (node) => {
+      if (!node || !node.querySelectorAll) return;
+      found.push(...node.querySelectorAll(selector));
+      for (const host of node.querySelectorAll('*')) {
+        if (host.shadowRoot) visit(host.shadowRoot);
+      }
+      if (node.shadowRoot) visit(node.shadowRoot);
+    };
+    visit(root);
+    return found;
+  };
+  const el = deepQuery(document, '[data-di-scope="' + i + '"]')[0];
   if (!el || el.tagName !== 'FORM') return false;
   if (el.requestSubmit) el.requestSubmit(); else el.submit();
   return true;

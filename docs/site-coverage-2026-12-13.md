@@ -4,7 +4,7 @@
 
 The challenge posting does not specify its ten evaluation sites. The live sample below is the ten distinct homepages in [`examples/tested-homepages.txt`](../examples/tested-homepages.txt), selected by us. Only the tool's `confirmed` outcome counts as a successful submission; `likely_submitted`, dry-run readiness, and a form discovered without a submission do not count.
 
-After the Toyota on Western live run on December 13, the sample has **8 confirmed sites out of 10**. The extra December 13 Hyundai of 110 live run used a site already in this sample and does not increase the unique-site count. The earlier evidence snapshot is in the [December 11 evidence index](../runs/evidence-index-20261211.md).
+At the time of this December 13 report, the tool reported **8 confirmed sites out of 10**. A retrospective review on December 16 found that Shop Empire Hyundai's report matched “No, Thank You” on a coupon popup while its inquiry form remained open. Excluding that false positive leaves **7 substantiated confirmations out of 10**. Toyota on Western's confirmation is supported by its screenshot and is now recognized by the stricter detector. See the [December 16 stress report](stress-test-coverage-2026-12-16.md) for the full audit. The extra December 13 Hyundai of 110 live run used a site already in this sample and does not increase the unique-site count. The earlier evidence snapshot is in the [December 11 evidence index](../runs/evidence-index-20261211.md).
 
 ## Results for the ten-homepage sample
 
@@ -15,7 +15,7 @@ After the Toyota on Western live run on December 13, the sample has **8 confirme
 | [Lute Riley Honda](https://www.luterileyhonda.com/) | `confirmed` | Visible confirmation message. |
 | [Eastside Subaru](https://www.eastsidesubaru.com/) | `confirmed` | Visible confirmation message. |
 | [Hyundai of 110](https://www.hyundaiof110.com/) | `confirmed` | Visible thank-you message. A separate December 13 rerun also confirmed. |
-| [Shop Empire Hyundai of New Rochelle](https://www.shopempirehyundaiofnewrochelle.com/) | `confirmed` | Visible confirmation message; optional SMS opt-in remained unchecked. |
+| [Shop Empire Hyundai of New Rochelle](https://www.shopempirehyundaiofnewrochelle.com/) | not substantiated | The old report matched “No, Thank You” on a coupon popup while the inquiry form remained open; excluded from the confirmed count. |
 | [Ed Napleton Honda](https://www.ednapletonhonda.com/) | `confirmed` | Visible confirmation message. |
 | [Jeff Wyler Springfield Chevrolet](https://jeffwylerspringfieldchevrolet.com/) | `likely_submitted` | POST returned 200 and the form closed, but no confirmation text or confirmation URL appeared. Not counted. |
 | [Chicago Northside Toyota](https://www.chicagotoyota.com/) | `no_inquiry_form` in the earlier live attempt | A later dry-run found its floating Text widget and filled it, then stopped at the site's recurring-marketing consent guard. No later live submission is counted. |
@@ -50,7 +50,7 @@ For that reason, the tested matrix records observable navigation and form behavi
 
 ## Remaining limits
 
-- The evaluator's actual ten URLs are unknown. This self-selected sample demonstrates 8/10 on these sites, not a guarantee for another set or network.
+- The evaluator's actual ten URLs are unknown. The original report said 8/10; the December 16 evidence audit supports 7/10 on these sites, not a guarantee for another set or network.
 - Some dealerships block automation or require a human CAPTCHA. The tool reports these cases without bypassing them.
 - A site may require consent, a specific value the tool cannot infer, an unsupported multi-step flow, or a phone number accepted by its validator. Those cases can still stop a run.
 - A `POST 200` without recognized success text or a confirmation URL is `likely_submitted`, not `confirmed`.

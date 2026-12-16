@@ -57,6 +57,33 @@ def is_root_path(url: str) -> bool:
     return urlsplit(url).path in ("", "/")
 
 
+def dealer_location_links(links: Iterable[dict], base_url: str) -> list[str]:
+    """Identify explicit external location-homepage links on a group landing page.
+
+    Require multiple distinct locations to distinguish a location selector from
+    ordinary external advertising, and return at most two destinations.
+    """
+    destinations: list[str] = []
+    for link in links:
+        if link.get("source") != "a" or not re.fullmatch(r"visit (?:this|our) location", link.get("text", "").strip(), re.I):
+            continue
+        url = strip_fragment(link.get("href", ""))
+        try:
+            parts = urlsplit(url)
+            host = parts.hostname or ""
+            if (parts.scheme != "https" or not host or "." not in host or parts.username or parts.password
+                    or parts.port not in (None, 443) or not is_root_path(url) or parts.query
+                    or same_site(url, base_url) or re.fullmatch(r"[\d.]+", host)
+                    or host.lower().endswith((".local", ".localhost", ".internal"))):
+                continue
+        except ValueError:
+            continue
+        if url not in destinations:
+            destinations.append(url)
+    distinct = {registrable_domain(urlsplit(url).hostname or "") for url in destinations}
+    return destinations[:2] if len(distinct) >= 2 else []
+
+
 # ------------------------------------------------- new-inventory navigation link
 
 INVENTORY_LINK_MIN = 6
@@ -245,6 +272,8 @@ VIEW_DETAILS_RULES = (
 TRIGGER_RULES = (
     (re.compile(r"unlock (?:the )?(?:best )?price|speak with (?:an? )?(?:expert|dealer)", re.I), 10),
     (re.compile(r"get (?:the )?(?:e-?price|price|pricing|a quote|quote|more info|info|today'?s price)\b", re.I), 10),
+    # Dealers often insert their own branded program between Get and Price.
+    (re.compile(r"^get (?:[\w'-]+ ){1,3}price$", re.I), 9),
     (re.compile(r"e-?price", re.I), 9),
     (re.compile(r"check availability|availability", re.I), 9),
     (re.compile(r"email (?:us|dealer|sales|this|a salesperson)|send (?:an? )?email", re.I), 9),
@@ -271,7 +300,7 @@ LOAD_MORE_RE = re.compile(
     re.I,
 )
 REJECT_COOKIE_RE = re.compile(
-    r"^(?:reject(?: all)?|decline(?: all)?|deny(?: targeting cookies)?|no,? thanks|no thank you|only necessary|necessary only|"
+    r"^(?:reject(?: all)?|decline(?: all)?|deny(?: (?:targeting|marketing) cookies)?|no,? thanks|no thank you|only necessary|necessary only|"
     r"use necessary cookies|continue without accepting|not now|close|dismiss|x|×)$",
     re.I,
 )
@@ -325,7 +354,11 @@ def rank_triggers(triggers: Sequence[dict], base_url: str, rules=TRIGGER_RULES, 
             continue
         if not text or len(text) > 60:
             continue
-        if href and (SKIP_HREF_RE.match(href) or not same_site(href, base_url)):
+        # An inert javascript:void(0) anchor is commonly used as a button by
+        # dealership modal widgets. Its click handler opens the form; treat it
+        # like a button, while keeping executable JavaScript URLs excluded.
+        inert_href = t.get("tag") == "a" and bool(re.fullmatch(r"javascript:\s*void\s*\(\s*0\s*\)\s*;?", href, re.I))
+        if href and not inert_href and (SKIP_HREF_RE.match(href) or not same_site(href, base_url)):
             continue
         if TRIGGER_NEG_RE.search(text) and not text_widget:
             continue
@@ -589,11 +622,13 @@ def score_form(scan: dict) -> int:
 # ------------------------------------------------------------- outcome reading
 
 SUCCESS_RE = re.compile(
-    r"\bthank(?:s| you)\b|\bwe(?:'ve| have)? received\b|\breceived your\b|"
+    r"\bthank(?:s| you)(?: so much)? for (?:your|the) (?:inquiry|enquiry|request|message|submission|question)\b|"
+    r"\bthank(?:s| you)(?: so much)? for sharing your (?:information|details)\b|"
+    r"\b(?:we(?:'ve| have)? )?received (?:your|the) (?:inquiry|enquiry|request|message|submission|question|information|details)\b|"
     r"\bsuccessfully (?:submitted|sent|received)\b|\b(?:sent|submitted|received) successfully\b|"
-    r"\b(?:has|have|was|were) (?:been )?(?:sent|submitted|received)\b|"
-    r"\b(?:message|inquiry|request|form) (?:was |has been )?(?:sent|submitted|received)\b|"
-    r"\bwill (?:contact|reach out to|be in touch with|get back to) you\b|\bwe(?:'ll| will) be in touch\b",
+    r"\b(?:message|inquiry|enquiry|request|form|information|details) "
+    r"(?:(?:was|were) |(?:has|have) been )?(?:sent|submitted|received)\b|"
+    r"\b(?:will|we['’]ll) (?:contact|be contacting|reach out to|be in touch with|get back to) you\b|\bwe(?:['’]ll| will) be in touch\b",
     re.I,
 )
 ERROR_RE = re.compile(
@@ -628,7 +663,9 @@ def _windows(text: str, rx: re.Pattern, pad: int = 50) -> set[str]:
 
 
 def success_windows(text: str) -> set[str]:
-    return _windows(text, SUCCESS_RE)
+    # Compare the matched claim itself. Nearby content can change when a form
+    # closes, even though an unrelated confirmation phrase was already present.
+    return {" ".join(m.group(0).split()).lower() for m in SUCCESS_RE.finditer(text or "")}
 
 
 def error_windows(text: str) -> set[str]:

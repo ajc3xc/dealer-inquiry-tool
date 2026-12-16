@@ -1,0 +1,94 @@
+{
+  "homepage": "https://www.sunriseford.com/",
+  "dry_run": true,
+  "outcome": "dry_run_ready",
+  "inventory_url": "https://www.sunrisefordfontana.com/new-inventory/index.htm",
+  "vehicle_url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+  "form_location": "dialog",
+  "submit_text": "",
+  "confirmation": "",
+  "error_text": "",
+  "error": "",
+  "stages": [
+    {
+      "name": "load_homepage",
+      "ok": true,
+      "url": "https://www.sunriseford.com/",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": false,
+      "url": "https://www.sunriseford.com/new-inventory/ford-f-250-for-sale-fontana-ca.htm",
+      "detail": "sitemap https://www.sunriseford.com/new-inventory/ford-f-250-for-sale-fontana-ca.htm: https://www.sunriseford.com/new-inventory/ford-f-250-for-sale-fontana-ca.htm: 0 vehicle links"
+    },
+    {
+      "name": "open_dealer_location",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/",
+      "detail": "followed group location link"
+    },
+    {
+      "name": "find_new_inventory",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new-inventory/index.htm",
+      "detail": "nav link \"Shop New Vehicles\" (score 12); 24 vehicle links, 3 view-details controls"
+    },
+    {
+      "name": "find_vehicle_detail",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+      "detail": "clicked vehicle link \"\" (score 7)"
+    },
+    {
+      "name": "open_inquiry_form",
+      "ok": true,
+      "url": "https://www.sunrisefordfontana.com/new/Ford/2026-Ford-Mustang-a90a2963ac181667357b41b800fe0af2.htm",
+      "detail": "clicked \"Confirm Availability\" (score 9), form score 15"
+    },
+    {
+      "name": "dry_run_network_guard",
+      "ok": true,
+      "url": "",
+      "detail": "blocked 56 non-read HTTP request(s) after inquiry form discovery; service workers disabled"
+    }
+  ],
+  "fields": [
+    {
+      "kind": "first_name",
+      "label": "First Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "last_name",
+      "label": "Last Name*",
+      "action": "filled"
+    },
+    {
+      "kind": "email",
+      "label": "Email*",
+      "action": "filled"
+    },
+    {
+      "kind": "phone",
+      "label": "Phone",
+      "action": "filled"
+    },
+    {
+      "kind": "zip",
+      "label": "Postal Code*",
+      "action": "filled"
+    },
+    {
+      "kind": "message",
+      "label": "Comments",
+      "action": "filled"
+    }
+  ],
+  "screenshots": [
+    "runs\\sunrise-location-fallback-2026-12-16\\www-sunriseford-com-20261216-030328\\form_filled.png"
+  ],
+  "run_dir": "runs\\sunrise-location-fallback-2026-12-16\\www-sunriseford-com-20261216-030328",
+  "started_at": "2026-12-16T03:03:28",
+  "seconds": 220.92
+}
