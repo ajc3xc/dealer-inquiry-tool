@@ -13,3 +13,7 @@ debug.log
 REPLY_TO_MATT_DRAFT.md
 evidence/repeat-regression-2026-12-16/
 examples/rerun-regression-homepages-2026-12-16.txt
+examples/*homepages*.txt
+examples/stress-sites-*.txt
+tests/candidate_urls.txt
+docs/site-coverage-2026-12-13.md
