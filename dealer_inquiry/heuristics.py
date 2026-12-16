@@ -644,7 +644,8 @@ CAPTCHA_TEXT_RE = re.compile(r"i'?m not a robot|verify you are (?:a )?human|are 
 BOT_BLOCK_RE = re.compile(
     r"incapsula incident id|access denied\b.*\breference #|pardon our interruption|"
     r"request unsuccessful|checking your browser before|attention required! \| cloudflare|"
-    r"just a moment\.\.\.|verify you are human by completing",
+    r"just a moment\.\.\.|verify you are human by completing|performing security verification|"
+    r"security service to protect against malicious bots",
     re.I | re.S,
 )
 ANALYTICS_URL_RE = re.compile(

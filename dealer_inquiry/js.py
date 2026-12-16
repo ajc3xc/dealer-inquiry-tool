@@ -287,6 +287,29 @@ SCOPE_HIDDEN = r"""
 }
 """
 
+# Text inside a form can change to a confirmation while its container remains
+# visible. Read it separately so an identical phrase elsewhere on the page does
+# not hide that change from the submission classifier.
+SCOPE_TEXT = r"""
+(i) => {
+  const deepQuery = (root, selector) => {
+    const found = [];
+    const visit = (node) => {
+      if (!node || !node.querySelectorAll) return;
+      found.push(...node.querySelectorAll(selector));
+      for (const host of node.querySelectorAll('*')) {
+        if (host.shadowRoot) visit(host.shadowRoot);
+      }
+      if (node.shadowRoot) visit(node.shadowRoot);
+    };
+    visit(root);
+    return found;
+  };
+  const el = deepQuery(document, '[data-di-scope="' + i + '"]')[0];
+  return el ? (el.innerText || '') : '';
+}
+"""
+
 # Fallback submit for a real <form> that has no visible button at all: requestSubmit validates the form first.
 # A container (a div with inputs, not a form) is never submitted this way, because the first button in it
 # may be a Share, Subscribe or Apply control.

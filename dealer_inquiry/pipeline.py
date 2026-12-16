@@ -33,6 +33,13 @@ class BudgetExceeded(Exception):
 
 
 GENERIC_CONTACT_NAV_RE = re.compile(r"^contact(?: us| (?:the )?dealer| sales)?$", re.I)
+BROWSER_VERIFICATION_RE = re.compile(
+    r"performing security verification|"
+    r"security service to protect against malicious bots|"
+    r"checking your browser before accessing",
+    re.I | re.S,
+)
+BROWSER_VERIFICATION_GRACE_MS = 8000
 
 
 class Budget:
@@ -92,22 +99,41 @@ def safe_eval(page: Page, script: str, arg=None):
 
 def load(page: Page, url: str, timeout_ms: int) -> tuple[bool, str]:
     """Open a URL. Raises Blocked on HTTP 429 or on a bot-protection block page."""
+    statuses: list[int] = []
+
+    def capture_navigation(response) -> None:
+        try:
+            if response.request.is_navigation_request() and response.frame == page.main_frame:
+                statuses.append(response.status)
+        except Exception:
+            pass
+
+    page.on("response", capture_navigation)
     try:
-        response = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
-    except PlaywrightTimeout:
-        return False, "timeout"
-    except Exception as exc:  # network errors, DNS failures, TLS failures
-        return False, type(exc).__name__
-    try:
-        page.wait_for_load_state("networkidle", timeout=6000)
-    except PlaywrightTimeout:
-        pass
-    status = response.status if response is not None else 200
-    if status == 429:
-        raise Blocked("rate_limited", "HTTP 429 rate limit response")
-    if _is_bot_block_page(page):
-        raise Blocked("blocked_bot_protection", _block_detail(page, status))
-    return status < 400, f"HTTP {status}"
+        try:
+            response = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        except PlaywrightTimeout:
+            return False, "timeout"
+        except Exception as exc:  # network errors, DNS failures, TLS failures
+            return False, type(exc).__name__
+        try:
+            page.wait_for_load_state("networkidle", timeout=6000)
+        except PlaywrightTimeout:
+            pass
+        status = statuses[-1] if statuses else (response.status if response is not None else 200)
+        if status == 429:
+            raise Blocked("rate_limited", "HTTP 429 rate limit response")
+        if _is_bot_block_page(page):
+            detail = _block_detail(page, status)
+            if _is_automatic_browser_verification_page(page):
+                cleared = _wait_for_automatic_browser_verification(page, statuses)
+                status = statuses[-1] if statuses else status
+                if cleared and status < 400:
+                    return True, f"HTTP {status} after browser verification"
+            raise Blocked("blocked_bot_protection", detail)
+        return status < 400, f"HTTP {status}"
+    finally:
+        page.remove_listener("response", capture_navigation)
 
 
 def _is_bot_block_page(page: Page) -> bool:
@@ -119,6 +145,35 @@ def _is_bot_block_page(page: Page) -> bool:
     return bool(h.BOT_BLOCK_RE.search(head))
 
 
+def _is_automatic_browser_verification_page(page: Page) -> bool:
+    try:
+        head = (page.title() or "") + "\n" + (safe_eval(page, js.VISIBLE_TEXT) or "")[:1200]
+    except Exception:
+        return False
+    return bool(BROWSER_VERIFICATION_RE.search(head))
+
+
+def _wait_for_automatic_browser_verification(
+    page: Page, statuses: list[int], grace_ms: int = BROWSER_VERIFICATION_GRACE_MS
+) -> bool:
+    """Allow a site's passive browser check to finish; never solve or bypass it."""
+    if not _is_automatic_browser_verification_page(page):
+        return False
+    remaining = max(0, grace_ms)
+    while remaining:
+        wait_ms = min(250, remaining)
+        try:
+            page.wait_for_timeout(wait_ms)
+        except Exception:
+            return False
+        remaining -= wait_ms
+        if not _is_bot_block_page(page):
+            return bool(statuses and statuses[-1] < 400)
+        if not _is_automatic_browser_verification_page(page):
+            return False
+    return False
+
+
 def _block_detail(page: Page, status: int | None = None) -> str:
     """Return a short, sanitized reason for a detected site access block."""
     try:
@@ -128,6 +183,8 @@ def _block_detail(page: Page, status: int | None = None) -> str:
         title, visible = "", ""
     text = f"{title}\n{visible}".lower()
     suffix = f" (HTTP {status})" if status is not None and status >= 400 else ""
+    if "performing security verification" in text or "security service to protect against malicious bots" in text:
+        return f"Browser security verification did not complete{suffix}"
     if "access denied" in text:
         vendor = " by EdgeSuite" if "edgesuite.net" in text else ""
         return f"Access denied{vendor}{suffix}"
@@ -348,6 +405,8 @@ def click_navigation(page: Page, locator, base: str) -> tuple[bool, str]:
     statuses: list[int] = []
     before_url = page.url
     before_heading = safe_eval(page, js.HEADING) or ""
+    verification_detail = ""
+    verification_cleared = False
 
     def capture_navigation(response) -> None:
         try:
@@ -365,6 +424,9 @@ def click_navigation(page: Page, locator, base: str) -> tuple[bool, str]:
             pass
         # A client-side navigation may complete after the click returns.
         page.wait_for_timeout(700)
+        if _is_automatic_browser_verification_page(page):
+            verification_detail = _block_detail(page, statuses[-1] if statuses else None)
+            verification_cleared = _wait_for_automatic_browser_verification(page, statuses)
     except Exception as exc:
         # A click can time out after navigation has already begun.
         if statuses and statuses[-1] == 429:
@@ -381,6 +443,8 @@ def click_navigation(page: Page, locator, base: str) -> tuple[bool, str]:
     if _is_bot_block_page(page):
         status = statuses[-1] if statuses else None
         raise Blocked("blocked_bot_protection", _block_detail(page, status))
+    if verification_detail and not verification_cleared:
+        raise Blocked("blocked_bot_protection", verification_detail)
     if statuses and statuses[-1] >= 400:
         return False, f"HTTP {statuses[-1]}"
     if not h.same_site(page.url, base):
@@ -862,11 +926,21 @@ def scope_gone(scope: Scope) -> bool:
         return True
 
 
+def scope_visible_text(scope: Scope) -> str:
+    try:
+        return scope.frame.evaluate(js.SCOPE_TEXT, scope.index) or ""
+    except Exception:
+        return ""
+
+
 def submit_and_confirm(page: Page, scope: Scope, s: Settings, report: Report, run_dir: Path) -> str:
     before_url = page.url
     before_text = all_frame_texts(page)
     baseline_success = h.success_windows(before_text)
     baseline_error = h.error_windows(before_text)
+    baseline_scope_text = scope_visible_text(scope)
+    baseline_scope_success = h.success_windows(baseline_scope_text)
+    baseline_scope_error = h.error_windows(baseline_scope_text)
     responses: list[tuple[str, int]] = []
 
     def on_response(resp) -> None:
@@ -903,8 +977,13 @@ def submit_and_confirm(page: Page, scope: Scope, s: Settings, report: Report, ru
         while True:
             page.wait_for_timeout(500)
             texts = all_frame_texts(page)
-            new_success = h.success_windows(texts) - baseline_success
-            new_error = h.error_windows(texts) - baseline_error
+            scope_text = scope_visible_text(scope)
+            new_success = (h.success_windows(texts) - baseline_success) | (
+                h.success_windows(scope_text) - baseline_scope_success
+            )
+            new_error = (h.error_windows(texts) - baseline_error) | (
+                h.error_windows(scope_text) - baseline_scope_error
+            )
             url_confirmed = h.url_signals_confirmation(before_url, page.url)
             captcha = captcha_visible(page)
             elapsed = time.monotonic() - started

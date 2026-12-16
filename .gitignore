@@ -6,3 +6,10 @@ __pycache__/
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# Local-only investigation artifacts
+.serena/
+debug.log
+REPLY_TO_MATT_DRAFT.md
+evidence/repeat-regression-2026-12-16/
+examples/rerun-regression-homepages-2026-12-16.txt

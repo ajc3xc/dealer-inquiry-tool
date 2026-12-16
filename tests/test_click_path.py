@@ -3,11 +3,12 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
-from dealer_inquiry import js
+from dealer_inquiry import js, pipeline
 from dealer_inquiry.models import Report, Settings
 from dealer_inquiry.pipeline import (
-    Blocked, Budget, click_trigger, find_new_inventory, inspect_inventory,
-    is_vehicle_page_here, open_inventory, open_vehicle, run_site,
+    Blocked, Budget, click_navigation, click_trigger, find_new_inventory,
+    inspect_inventory, is_vehicle_page_here, load, open_inventory, open_vehicle,
+    run_site,
 )
 from fixture_server import FixtureSite
 
@@ -111,6 +112,98 @@ def test_clicked_navigation_reports_block_without_fallback(
             assert error.value.outcome == expected
             assert error.value.detail == expected_detail
             assert len(requests) == 1  # Do not retry a refusal via a direct URL.
+        finally:
+            browser.close()
+
+
+def test_load_waits_for_automatic_security_verification_then_uses_success_response(monkeypatch):
+    challenge = """<html><body>
+      <h1>Performing security verification</h1>
+      <p>This website uses a security service to protect against malicious bots.</p>
+      <script>setTimeout(() => location.reload(), 350)</script>
+    </body></html>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            monkeypatch.setattr(page, "wait_for_load_state", lambda *args, **kwargs: None)
+            requests = 0
+
+            def respond(route):
+                nonlocal requests
+                requests += 1
+                if requests == 1:
+                    route.fulfill(status=403, content_type="text/html", body=challenge)
+                else:
+                    route.fulfill(status=200, content_type="text/html", body="<h1>New vehicle inventory</h1>")
+
+            page.route("https://dealer.example/inventory/", respond)
+            ok, detail = load(page, "https://dealer.example/inventory/", timeout_ms=5000)
+            assert ok
+            assert detail == "HTTP 200 after browser verification"
+            assert requests == 2
+        finally:
+            browser.close()
+
+
+def test_click_navigation_waits_for_automatic_security_verification(monkeypatch):
+    challenge = """<html><body>
+      <h1>Performing security verification</h1>
+      <p>This website uses a security service to protect against malicious bots.</p>
+      <script>setTimeout(() => location.reload(), 850)</script>
+    </body></html>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content('<a href="https://dealer.example/inventory/">New Inventory</a>')
+            monkeypatch.setattr(page, "wait_for_load_state", lambda *args, **kwargs: None)
+            monkeypatch.setattr(pipeline, "BROWSER_VERIFICATION_GRACE_MS", 1500)
+            requests = 0
+
+            def respond(route):
+                nonlocal requests
+                requests += 1
+                if requests == 1:
+                    route.fulfill(status=403, content_type="text/html", body=challenge)
+                else:
+                    route.fulfill(status=200, content_type="text/html", body="<h1>New vehicle inventory</h1>")
+
+            page.route("https://dealer.example/inventory/", respond)
+            ok, detail = click_navigation(
+                page, page.get_by_role("link", name="New Inventory"), "https://dealer.example/"
+            )
+            assert ok
+            assert detail == "clicked"
+            assert requests == 2
+        finally:
+            browser.close()
+
+
+def test_click_navigation_keeps_unresolved_security_verification_blocked(monkeypatch):
+    challenge = """<html><body>
+      <h1>Performing security verification</h1>
+      <p>This website uses a security service to protect against malicious bots.</p>
+    </body></html>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content('<a href="https://dealer.example/inventory/">New Inventory</a>')
+            monkeypatch.setattr(page, "wait_for_load_state", lambda *args, **kwargs: None)
+            monkeypatch.setattr(pipeline, "BROWSER_VERIFICATION_GRACE_MS", 250)
+            requests = []
+
+            def respond(route):
+                requests.append(route.request.url)
+                route.fulfill(status=403, content_type="text/html", body=challenge)
+
+            page.route("https://dealer.example/inventory/", respond)
+            with pytest.raises(Blocked) as error:
+                click_navigation(page, page.get_by_role("link", name="New Inventory"), "https://dealer.example/")
+            assert error.value.outcome == "blocked_bot_protection"
+            assert error.value.detail == "Browser security verification did not complete (HTTP 403)"
+            assert len(requests) == 1
         finally:
             browser.close()
 
